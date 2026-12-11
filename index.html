@@ -325,6 +325,7 @@
         <button type="button" class="dm-tab" data-demo="match">Match</button>
         <button type="button" class="dm-tab" data-demo="quiz">Quiz</button>
         <button type="button" class="dm-tab" data-demo="fill">Fill</button>
+        <button type="button" class="dm-tab" data-demo="timer">Timer</button>
         <button type="button" class="dm-tab" data-demo="pack">Pack (Combo)</button>
       </nav>
     </div>
@@ -457,6 +458,19 @@
           desc: "Điền vào chỗ trống hỗ trợ cả 2 chế độ: chọn chip nhanh hoặc tự gõ (hỗ trợ cú pháp siêu gọn {đáp án}).",
           run: (target) => GeminiKit.fill(SAMPLE_FILL, { target }),
           code: () => `GeminiKit.fill([\n  ["She ___ to London yesterday.", "went", ["go", "went", "going"], "Quá khứ đơn"],\n  "He is very {confident} before the interview."\n]);`
+        },
+        timer: {
+          desc: "Đồng hồ đếm ngược cho mọi bài tập có giới hạn thời gian (luyện viết, giải đề, nói), bấm Xong bài để ghi nhận thời gian thực tế và sao chép gửi lại Gemini.",
+          run: (target) =>
+            GeminiKit.timer(
+              {
+                duration: "15m",
+                title: "Viết đoạn văn 150 từ về AI trong giáo dục",
+                task: "Trình bày 2 lợi ích chính và 1 thách thức khi ứng dụng AI vào việc tự học tiếng Anh."
+              },
+              { target }
+            ),
+          code: () => `GeminiKit.timer({\n  duration: "15m",\n  title: "Viết đoạn văn 150 từ về AI",\n  task: "Trình bày 2 lợi ích và 1 thách thức của AI trong tự học."\n});`
         },
         pack: {
           desc: "Gộp nhiều mini-app thành 1 lộ trình học liền mạch ngay trong cùng 1 Gemini Canvas.",

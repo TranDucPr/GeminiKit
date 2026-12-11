@@ -8,7 +8,8 @@ description: Tạo nhanh các mini-app học tập tương tác phong cách Duol
 ## 1. Khi nào sử dụng Skill này
 Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
 - Muốn học, ôn tập hoặc kiểm tra từ vựng, ngữ pháp, câu giao tiếp tiếng Anh hoặc kiến thức bất kỳ môn học nào.
-- Yêu cầu tạo: **flashcard**, **trả bài từ vựng**, **ghép câu**, **nối từ/cặp**, **trắc nghiệm**, **điền vào chỗ trống**, hoặc **bộ bài học nhiều bước**.
+- Yêu cầu tạo: **flashcard**, **trả bài từ vựng**, **ghép câu**, **nối từ/cặp**, **trắc nghiệm**, **điền vào chỗ trống**, **đồng hồ đếm ngược làm bài tập**, hoặc **bộ bài học nhiều bước**.
+- Giao bất kỳ bài tập tự luận, viết đoạn, luyện nói, giải đề hay thử thách nào **cần bấm giờ / giới hạn thời gian** → gọi `GeminiKit.timer(...)` kèm đề bài.
 - Dán lại **báo cáo kết quả** (bắt đầu bằng `[GeminiKit · ...]`) từ nút **Sao chép** sau khi làm xong bài.
 
 ---
@@ -48,6 +49,7 @@ Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
 | Nối cặp từ – nghĩa nhanh | `GeminiKit.match(list, opts)` | `[["confident", "tự tin"], ["anxious", "lo âu"], ...]` (tối thiểu 2 cặp) |
 | Trắc nghiệm nhiều đáp án | `GeminiKit.quiz(list, opts)` | `[["Câu hỏi?", ["A", "B", "C", "D"], 1, "Giải thích ngắn"]]` |
 | Điền từ vào chỗ trống | `GeminiKit.fill(list, opts)` | Chọn chip: `["She ___ home.", "went", ["go", "went", "going"], "Giải thích"]`<br>Tự gõ: `"He is very {confident} today."` |
+| Đồng hồ đếm ngược bài tập | `GeminiKit.timer(cfg)` | `{ duration: "15m", title: "IELTS Writing", task: "Đề bài ngắn..." }` hoặc gọn `GeminiKit.timer("5m", "Tên bài")` |
 | Học trọn bộ nhiều bước | `GeminiKit.pack(steps)` | Gộp nhiều mini-app thành thanh tab trong cùng 1 Canvas |
 
 ### Tùy chọn (`opts`) hữu ích
@@ -57,6 +59,7 @@ Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
 - `match`: `{ batchSize: 5 }` — tự chia đợt thông minh nếu danh sách dài.
 - `quiz`: `{ shuffle: false, shuffleOptions: false, instant: false }` — đáp án đúng truyền bằng chỉ số `0..3` hoặc chuỗi đáp án.
 - `fill`: `{ shuffle: false }` — nếu phần tử thứ 3 là mảng thì hiện dạng chọn chip; nếu là chuỗi thì làm gợi ý cho ô tự gõ.
+- `timer`: `duration` nhận số phút (`15`), chuỗi (`"15m"`, `"90s"`, `"05:00"`, `"1h30m"`), kèm `title`, `task` (đề bài ngắn, tùy chọn), `autoStart: false`. Khi người dùng bấm **Xong bài** hoặc hết giờ sẽ hiện báo cáo thời gian thực tế để **Sao chép** dán trả Gemini.
 
 ### Ví dụ hoàn chỉnh `GeminiKit.pack`
 ```html

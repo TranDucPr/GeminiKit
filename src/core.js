@@ -1470,6 +1470,48 @@ const GKCore = (() => {
       }
 
       /* ===========================================================
+       * MODULE: TIMER (Countdown)
+       * =========================================================== */
+      .gk-timer-title {
+        margin: 0;
+        font-size: clamp(18px, 4vw, 22px);
+        font-weight: 800;
+        color: var(--gk-muted);
+        line-height: 1.35;
+      }
+
+      .gk-timer-clock {
+        font-size: clamp(52px, 14vw, 80px);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        color: var(--gk-text);
+        padding: 8px 0;
+      }
+
+      .gk-timer-clock.is-warn {
+        color: var(--gk-amber-text);
+      }
+
+      .gk-timer-clock.is-done {
+        color: var(--gk-red-text);
+      }
+
+      .gk-timer-task {
+        margin: 4px 0 0;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background-color: var(--gk-surface-sub);
+        color: var(--gk-text);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.5;
+        max-width: 100%;
+        text-align: left;
+      }
+
+      /* ===========================================================
        * PACK (Multi-App Lesson Tabs)
        * =========================================================== */
       .gk-pack-shell {

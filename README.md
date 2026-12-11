@@ -18,6 +18,7 @@ Gemini Canvas rất tiện nhưng nếu để Gemini tự code lại giao diện
 | `GeminiKit.match(list, opts)` | Nối cặp từ – nghĩa | Chia đợt thông minh (mặc định 5 cặp/đợt), đếm lỗi & tốc độ trung bình |
 | `GeminiKit.quiz(list, opts)` | Trắc nghiệm nhiều đáp án | Phím tắt `1–4`, hỗ trợ giải thích đáp án, dùng cho tiếng Anh lẫn mọi môn học |
 | `GeminiKit.fill(list, opts)` | Điền vào chỗ trống | Hỗ trợ cả chế độ chọn chip lẫn tự gõ, cú pháp siêu ngắn `"She {went} home."` |
+| `GeminiKit.timer(cfg)` | Đồng hồ đếm ngược bài tập | Nhận `"15m"`, `"90s"`, `"05:00"`, kèm tên & đề bài, đo thời gian làm thực tế trong báo cáo |
 | `GeminiKit.pack(steps, opts)` | Combo nhiều bài trong 1 Canvas | Thanh chuyển tab gọn (VD: `1. Flashcard` → `2. Nối cặp` → `3. Trả bài`) |
 
 Mọi mini-app đều có sẵn:

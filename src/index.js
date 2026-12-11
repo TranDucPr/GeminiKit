@@ -7,7 +7,8 @@ const MODULES = {
   scramble: runScramble,
   match: runMatch,
   quiz: runQuiz,
-  fill: runFill
+  fill: runFill,
+  timer: runTimer
 };
 
 function runPack(steps, opts = {}) {
@@ -82,6 +83,7 @@ const GeminiKit = {
   match: runMatch,
   quiz: runQuiz,
   fill: runFill,
+  timer: runTimer,
   pack: runPack,
   config: GKCore.setConfig,
   setTheme: (mode) => GKCore.Theme.set(mode),
