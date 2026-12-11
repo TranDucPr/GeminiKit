@@ -1,0 +1,15 @@
+name: Purge jsDelivr CDN Cache
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "geminikit.js"
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge geminikit.js on jsDelivr
+        run: curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/geminikit.js"

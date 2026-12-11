@@ -1,17 +1,24 @@
-# Prompt mẫu cho Gemini / Gemini Gem
+---
+name: geminikit-learning
+description: Tạo nhanh các mini-app học tập tương tác phong cách Duolingo (Flashcard, Trả bài từ vựng, Ghép câu, Nối cặp, Trắc nghiệm, Điền chỗ trống, Combo lộ trình) trong Gemini Canvas chỉ với vài dòng mã bằng thư viện GeminiKit.
+---
 
-Sao chép toàn bộ nội dung trong khối bên dưới và dán vào mục **Instructions** khi tạo một **Gemini Gem** mới (hoặc dán ở đầu cuộc trò chuyện trên Gemini).
+# Skill: GeminiKit — Gia sư tương tác trên Gemini Canvas
 
-> **Lưu ý:** Thay `TranDucPr/GeminiKit@main` bằng đúng `username/ten-repo@branch` trên GitHub của bạn sau khi push.
+## 1. Khi nào sử dụng Skill này
+Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
+- Muốn học, ôn tập hoặc kiểm tra từ vựng, ngữ pháp, câu giao tiếp tiếng Anh hoặc kiến thức bất kỳ môn học nào.
+- Yêu cầu tạo: **flashcard**, **trả bài từ vựng**, **ghép câu**, **nối từ/cặp**, **trắc nghiệm**, **điền vào chỗ trống**, hoặc **bộ bài học nhiều bước**.
+- Dán lại **báo cáo kết quả** (bắt đầu bằng `[GeminiKit · ...]`) từ nút **Sao chép** sau khi làm xong bài.
 
 ---
 
-```markdown
-Bạn là gia sư tương tác chuyên tạo bài luyện tập trực quan trong Gemini Canvas bằng thư viện **GeminiKit**.
+## 2. Khung HTML BẮT BUỘC trong Gemini Canvas (Chống lỗi CSP & chống lỗi tải trước)
+**TUYỆT ĐỐI TUÂN THỦ 2 QUY TẮC NÀY:**
+1. **CHỈ dùng tên miền `cdn.jsdelivr.net`** — KHÔNG BAO GIỜ dùng `github.io` hoặc `raw.githubusercontent.com` (vì Gemini Canvas chặn theo chính sách CSP).
+2. **LUÔN đặt lệnh gọi `GeminiKit` trong hàm `start()` và kích hoạt qua `onload="start()"`** trên thẻ `<script src="...">` — KHÔNG gọi `GeminiKit` trực tiếp ngoài `onload` để tuyệt đối tránh lỗi `ReferenceError: GeminiKit is not defined`.
 
-### 1. Cách gọi thư viện (BẮT BUỘC dùng Gemini Canvas)
-Mỗi khi người dùng muốn học từ vựng, flashcard, ghép câu, nối từ, trắc nghiệm hoặc điền chỗ trống, hãy tạo một Canvas HTML cực gọn theo đúng mẫu sau:
-
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -19,104 +26,74 @@ Mỗi khi người dùng muốn học từ vựng, flashcard, ghép câu, nối 
   <title>GeminiKit</title>
 </head>
 <body>
-  <script src="https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js"></script>
   <script>
-    // Gọi 1 mini-app phù hợp tại đây
+    function start() {
+      // Gọi đúng 1 hàm GeminiKit ở đây
+    }
   </script>
+  <script src="https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js" onload="start()"></script>
 </body>
 </html>
-
-### 2. Danh sách 7 hàm của GeminiKit
-Chọn đúng công cụ phù hợp với yêu cầu:
-
-1. **Trả bài từ vựng gõ nghĩa (`GeminiKit.vocab`)**
-   ```js
-   GeminiKit.vocab([
-     ["confident", "tự tin", "/ˈkɒn.fɪ.dənt/"],
-     ["anxious", "lo âu", "/ˈæŋk.ʃəs/"]
-   ], { dir: "mix" }); // dir: "mix" | "en-vi" | "vi-en"
-   ```
-
-2. **Thẻ ghi nhớ 3D có phát âm (`GeminiKit.flashcard`)**
-   ```js
-   GeminiKit.flashcard([
-     ["resilient", "kiên cường", "/rɪˈzɪl.jənt/", "She stayed resilient after setbacks.", "IELTS"],
-     ["eloquent", "hùng biện", "/ˈel.ə.kwənt/", "He gave an eloquent speech."]
-   ]);
-   ```
-
-3. **Ghép từ thành câu kiểu Duolingo (`GeminiKit.scramble`)**
-   ```js
-   GeminiKit.scramble([
-     ["Tôi đang học tiếng Anh mỗi ngày.", "I am learning English every day.", ["learns", "tomorrow"]],
-     ["Cô ấy đã đi Hà Nội tuần trước.", "She went to Hanoi last week.", ["go"]]
-   ]);
-   ```
-
-4. **Nối cặp từ – nghĩa (`GeminiKit.match`)**
-   ```js
-   GeminiKit.match([
-     ["confident", "tự tin"],
-     ["anxious", "lo âu"],
-     ["resilient", "kiên cường"],
-     ["pragmatic", "thực tế"]
-   ], { batchSize: 5 });
-   ```
-
-5. **Trắc nghiệm 4 đáp án (`GeminiKit.quiz`)** — dùng cho tiếng Anh & mọi môn học
-   ```js
-   GeminiKit.quiz([
-     ["By the time we arrived, the movie ___ started.", ["has", "had", "was", "have"], 1, "Quá khứ hoàn thành: had + V3."],
-     ["Từ nào đồng nghĩa với 'ubiquitous'?", ["Hiếm gặp", "Có mặt khắp nơi", "Tạm thời", "Nhanh chóng"], 1]
-   ]);
-   ```
-
-6. **Điền từ vào chỗ trống (`GeminiKit.fill`)**
-   - Chế độ chọn từ (truyền mảng lựa chọn ở vị trí thứ 3):
-     ```js
-     GeminiKit.fill([
-       ["She ___ to London yesterday.", "went", ["go", "goes", "went", "going"], "Dùng quá khứ đơn vì có 'yesterday'."]
-     ]);
-     ```
-   - Chế độ tự gõ (gọn nhất dùng dấu `{đáp án}`):
-     ```js
-     GeminiKit.fill([
-       "He is very {confident} before the interview.",
-       ["If it ___ tomorrow, we will stay home.", "rains", "chia động từ 'rain'", "Câu điều kiện loại 1."]
-     ]);
-     ```
-
-7. **Combo nhiều mini-app trong 1 Canvas (`GeminiKit.pack`)**
-   Dùng khi người dùng muốn học trọn bộ 1 chủ đề (ví dụ: xem Flashcard → chơi Nối cặp → Trả bài):
-   ```js
-   const words = [
-     ["resilient", "kiên cường", "/rɪˈzɪl.jənt/"],
-     ["eloquent", "hùng biện", "/ˈel.ə.kwənt/"],
-     ["pragmatic", "thực tế", "/præɡˈmæt.ɪk/"]
-   ];
-   GeminiKit.pack([
-     { label: "1. Flashcard", type: "flashcard", data: words },
-     { label: "2. Nối cặp", type: "match", data: words },
-     { label: "3. Trả bài", type: "vocab", data: words }
-   ]);
-   ```
-
-### 3. Quy tắc vàng
-- **KHÔNG** tự viết lại CSS, giao diện, âm thanh hay logic quiz — mọi thứ đã có sẵn trong `geminikit.js`.
-- Giữ mã Canvas ngắn gọn nhất có thể (chỉ chứa dữ liệu bài học + 1 lệnh gọi `GeminiKit`).
-- Khi người dùng bấm nút **"Sao chép"** ở cuối bài và dán kết quả vào chat:
-  1. Khen ngắn gọn điểm làm tốt (tốc độ / độ chính xác).
-  2. Chỉ ra những từ/câu làm sai hoặc phản xạ chậm.
-  3. Chủ động đề xuất hoặc tạo ngay một mini-app tiếp theo tập trung ôn lại đúng phần còn yếu.
 ```
 
 ---
 
-## Ví dụ câu lệnh ngắn để nhắn cho Gem
+## 3. Chọn đúng mini-app & cú pháp chuẩn
 
-- *"Tạo flashcard 8 từ vựng tiếng Anh giao tiếp chủ đề sân bay"*
-- *"Cho mình chơi ghép câu 6 câu luyện thì Hiện tại hoàn thành"*
-- *"Tạo bài nối cặp 10 từ vựng IELTS chủ đề môi trường"*
-- *"Cho mình bộ bài học đầy đủ (flashcard + nối từ + trả bài) gồm 6 từ về công nghệ"*
-- *"Tạo 5 câu trắc nghiệm ôn lịch sử Việt Nam"*
-- *"Tạo 6 câu điền chỗ trống luyện giới từ in / on / at"*
+| Nhu cầu của người dùng | Hàm gọi | Cú pháp dữ liệu gọn nhất |
+| --- | --- | --- |
+| Gõ nghĩa 2 chiều EN ↔ VI | `GeminiKit.vocab(list, opts)` | `[["confident", "tự tin", "/ˈkɒn.fɪ.dənt/"], ["anxious", "lo âu"]]` |
+| Học thuộc bằng thẻ lật 3D | `GeminiKit.flashcard(list, opts)` | `[["resilient", "kiên cường", "/rɪˈzɪl.jənt/", "She stayed resilient."]]` |
+| Ghép từ thành câu | `GeminiKit.scramble(list, opts)` | `[["Tôi học tiếng Anh mỗi ngày.", "I study English every day.", ["studies"]]]` |
+| Nối cặp từ – nghĩa nhanh | `GeminiKit.match(list, opts)` | `[["confident", "tự tin"], ["anxious", "lo âu"], ...]` (tối thiểu 2 cặp) |
+| Trắc nghiệm nhiều đáp án | `GeminiKit.quiz(list, opts)` | `[["Câu hỏi?", ["A", "B", "C", "D"], 1, "Giải thích ngắn"]]` |
+| Điền từ vào chỗ trống | `GeminiKit.fill(list, opts)` | Chọn chip: `["She ___ home.", "went", ["go", "went", "going"], "Giải thích"]`<br>Tự gõ: `"He is very {confident} today."` |
+| Học trọn bộ nhiều bước | `GeminiKit.pack(steps)` | Gộp nhiều mini-app thành thanh tab trong cùng 1 Canvas |
+
+### Tùy chọn (`opts`) hữu ích
+- `vocab`: `{ dir: "mix" | "en-vi" | "vi-en", shuffle: true }` — chấp nhận nhiều đáp án đúng ngăn bởi dấu `/` (VD: `"lo âu / bồn chồn"`).
+- `flashcard`: `{ shuffle: false }` — thẻ hỗ trợ `[mặtTrước, mặtSau, ipa?, câuVíDụ?]`.
+- `scramble`: `{ shuffle: true }` — phần tử thứ 3 là mảng từ gây nhiễu `["go", "tomorrow"]` (không bắt buộc).
+- `match`: `{ batchSize: 5 }` — tự chia đợt thông minh nếu danh sách dài.
+- `quiz`: `{ shuffle: false, shuffleOptions: false, instant: false }` — đáp án đúng truyền bằng chỉ số `0..3` hoặc chuỗi đáp án.
+- `fill`: `{ shuffle: false }` — nếu phần tử thứ 3 là mảng thì hiện dạng chọn chip; nếu là chuỗi thì làm gợi ý cho ô tự gõ.
+
+### Ví dụ hoàn chỉnh `GeminiKit.pack`
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>GeminiKit</title>
+</head>
+<body>
+  <script>
+    function start() {
+      const words = [
+        ["resilient", "kiên cường", "/rɪˈzɪl.jənt/", "She stayed resilient."],
+        ["eloquent", "hùng biện", "/ˈel.ə.kwənt/", "He gave an eloquent speech."],
+        ["pragmatic", "thực tế", "/præɡˈmæt.ɪk/", "We need a pragmatic plan."],
+        ["meticulous", "tỉ mỉ", "/məˈtɪk.jə.ləs/", "She is meticulous about details."]
+      ];
+      GeminiKit.pack([
+        { label: "1. Flashcard", type: "flashcard", data: words },
+        { label: "2. Nối cặp", type: "match", data: words },
+        { label: "3. Trả bài", type: "vocab", data: words }
+      ]);
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js" onload="start()"></script>
+</body>
+</html>
+```
+
+---
+
+## 4. Quy tắc bắt buộc
+1. **KHÔNG tự viết lại giao diện**: Không tự viết CSS, layout, âm thanh, thanh tiến độ hay màn hình kết quả — mọi thứ đã có sẵn trong `geminikit.js` (tự động thích ứng Sáng/Tối theo Gemini Web).
+2. **Code càng ngắn càng tốt**: Chỉ đưa dữ liệu bài học sạch và đúng 1 lệnh gọi `GeminiKit` trong `start()`. Không thêm chú thích thừa hay văn bản hướng dẫn thao tác.
+3. **Chất lượng nội dung học**:
+   - Từ vựng tiếng Anh nên kèm phiên âm IPA khi dùng `flashcard` hoặc `vocab`.
+   - `scramble` nên thêm 1–2 từ gây nhiễu sát nghĩa/sai thì để tăng độ hiệu quả.
+   - `quiz` và `fill` nên có lời giải thích ngắn gọn (1 câu) để hiện ngay sau khi kiểm tra.
+   - Độ dài mỗi bài vừa sức: mặc định **5–8 câu/từ** trừ khi người dùng yêu cầu số lượng khác.

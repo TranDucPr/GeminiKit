@@ -485,28 +485,31 @@
 
       function buildCanvasSnippet(key) {
         const repo = (repoInput.value || "TranDucPr/GeminiKit@main").trim();
-        return `<script src="https://cdn.jsdelivr.net/gh/${repo}/geminikit.js"><\/script>\n<script>\n${DEMOS[key].code()}\n<\/script>`;
+        const indented = DEMOS[key].code().split("\n").map((l) => "    " + l).join("\n");
+        return `<script>\n  function start() {\n${indented}\n  }\n<\/script>\n<script src="https://cdn.jsdelivr.net/gh/${repo}/geminikit.js" onload="start()"><\/script>`;
       }
 
       function buildGemPrompt() {
         const repo = (repoInput.value || "TranDucPr/GeminiKit@main").trim();
-        return `Khi người dùng muốn luyện tập, kiểm tra bài hoặc học bằng mini-app tương tác, hãy mở Gemini Canvas và chỉ xuất HTML siêu gọn dùng thư viện GeminiKit tải từ GitHub CDN:
+        return `Khi người dùng muốn luyện tập, kiểm tra bài hoặc học bằng mini-app tương tác, hãy mở Gemini Canvas và chỉ xuất HTML siêu gọn dùng thư viện GeminiKit tải từ jsDelivr (KHÔNG dùng github.io để tránh lỗi CSP, LUÔN gọi qua onload="start()" để tránh lỗi ReferenceError):
 
-<script src="https://cdn.jsdelivr.net/gh/${repo}/geminikit.js"><\/script>
 <script>
-// Gọi đúng 1 trong các mini-app phù hợp:
-// 1) Trả bài từ vựng: GeminiKit.vocab([["word", "nghĩa", "/ipa/"], ...])
-// 2) Flashcard 3D:     GeminiKit.flashcard([["mặt trước", "mặt sau", "/ipa/", "câu ví dụ"], ...])
-// 3) Ghép câu:         GeminiKit.scramble([["câu tiếng Việt", "English sentence", ["từ nhiễu"]], ...])
-// 4) Nối cặp:          GeminiKit.match([["từ", "nghĩa"], ...])
-// 5) Trắc nghiệm:      GeminiKit.quiz([["Câu hỏi", ["A","B","C","D"], indexĐúng, "Giải thích"], ...])
-// 6) Điền chỗ trống:   GeminiKit.fill([["She ___ home.", "went", ["go","went"], "Giải thích"], "I {like} tea."])
-// 7) Lộ trình nhiều bước: GeminiKit.pack([{ label:"1. Thẻ nhớ", type:"flashcard", data }, ...])
+  function start() {
+    // Gọi đúng 1 trong các mini-app phù hợp:
+    // 1) Trả bài từ vựng: GeminiKit.vocab([["word", "nghĩa", "/ipa/"], ...])
+    // 2) Flashcard 3D:     GeminiKit.flashcard([["mặt trước", "mặt sau", "/ipa/", "câu ví dụ"], ...])
+    // 3) Ghép câu:         GeminiKit.scramble([["câu tiếng Việt", "English sentence", ["từ nhiễu"]], ...])
+    // 4) Nối cặp:          GeminiKit.match([["từ", "nghĩa"], ...])
+    // 5) Trắc nghiệm:      GeminiKit.quiz([["Câu hỏi", ["A","B","C","D"], indexĐúng, "Giải thích"], ...])
+    // 6) Điền chỗ trống:   GeminiKit.fill([["She ___ home.", "went", ["go","went"], "Giải thích"], "I {like} tea."])
+    // 7) Lộ trình nhiều bước: GeminiKit.pack([{ label:"1. Thẻ nhớ", type:"flashcard", data }, ...])
+  }
 <\/script>
+<script src="https://cdn.jsdelivr.net/gh/${repo}/geminikit.js" onload="start()"><\/script>
 
 Quy tắc:
 - KHÔNG tự viết CSS hay tự code lại giao diện từ đầu.
-- Chỉ truyền dữ liệu bài học gọn sạch vào GeminiKit.
+- Chỉ truyền dữ liệu bài học gọn sạch vào GeminiKit trong hàm start().
 - Khi người dùng dán lại báo cáo kết quả từ nút "Sao chép", hãy phân tích lỗi sai và tạo ngay bài luyện tập mới tập trung vào điểm yếu đó.`;
       }
 

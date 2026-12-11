@@ -2,7 +2,7 @@
 
 **Bộ mini-app học tập phong cách Duolingo dành cho Gemini Canvas — gọi nhanh qua GitHub CDN chỉ với vài dòng mã.**
 
-Gemini Canvas rất tiện nhưng nếu để Gemini tự code lại giao diện flashcard hay quiz từ đầu ở mỗi cuộc trò chuyện thì vừa chậm, vừa dài, giao diện lại thiếu đồng nhất. **GeminiKit** gom sẵn toàn bộ giao diện 3D nút bấm kiểu Duolingo, giao diện Sáng/Tối đồng bộ Gemini Web, âm thanh phản hồi, đọc phát âm tiếng Anh (TTS) và màn hình tổng kết thời gian vào **1 file duy nhất `geminikit.js`**.
+Gemini Canvas rất tiện nhưng nếu để Gemini tự code lại giao diện flashcard hay quiz từ đầu ở mỗi cuộc trò chuyện thì vừa chậm, vừa dài, giao diện lại thiếu đồng nhất. **GeminiKit** gom sẵn toàn bộ giao diện 3D nút bấm kiểu Duolingo, giao diện Sáng/Tối đồng bộ Gemini Web, âm thanh phản hồi và màn hình tổng kết thời gian vào **1 file duy nhất `geminikit.js`**.
 
 > Tương thích ngược hoàn toàn với tên cũ: `EngKit` là bí danh (alias) trực tiếp của `GeminiKit`.
 
@@ -12,8 +12,8 @@ Gemini Canvas rất tiện nhưng nếu để Gemini tự code lại giao diện
 
 | Hàm | Chức năng | Điểm nổi bật |
 | --- | --- | --- |
-| `GeminiKit.vocab(list, opts)` | Trả bài từ vựng (gõ đáp án) | Đảo chiều EN ↔ VI, chấp nhận nhiều đáp án (`a / b`), đọc phát âm TTS, đo thời gian từng câu |
-| `GeminiKit.flashcard(list, opts)` | Thẻ ghi nhớ 3D | Lật thẻ 3D mượt mà, đọc tốc độ thường & chậm `0.7x`, tự chấm Nhớ / Chưa nhớ, ôn riêng thẻ quên |
+| `GeminiKit.vocab(list, opts)` | Trả bài từ vựng (gõ đáp án) | Đảo chiều EN ↔ VI, chấp nhận nhiều đáp án (`a / b`), IPA, đo thời gian trong báo cáo |
+| `GeminiKit.flashcard(list, opts)` | Thẻ ghi nhớ 3D | Lật thẻ 3D mượt mà, tự chấm Nhớ / Chưa nhớ, ôn riêng thẻ quên |
 | `GeminiKit.scramble(list, opts)` | Ghép từ thành câu | Word Bank kiểu Duolingo, hỗ trợ từ gây nhiễu (distractors), phím `Backspace` gỡ từ |
 | `GeminiKit.match(list, opts)` | Nối cặp từ – nghĩa | Chia đợt thông minh (mặc định 5 cặp/đợt), đếm lỗi & tốc độ trung bình |
 | `GeminiKit.quiz(list, opts)` | Trắc nghiệm nhiều đáp án | Phím tắt `1–4`, hỗ trợ giải thích đáp án, dùng cho tiếng Anh lẫn mọi môn học |
@@ -30,17 +30,19 @@ Mọi mini-app đều có sẵn:
 
 ## Gọi nhanh trong Gemini Canvas
 
-Chỉ cần 5 dòng HTML trong Canvas:
+Luôn tải từ `cdn.jsdelivr.net` (không dùng `github.io` vì Gemini Canvas chặn theo CSP) và gọi qua `onload="start()"` để đảm bảo thư viện luôn tải xong trước khi chạy:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js"></script>
 <script>
-GeminiKit.vocab([
-  ["confident", "tự tin", "/ˈkɒn.fɪ.dənt/"],
-  ["anxious", "lo âu", "/ˈæŋk.ʃəs/"],
-  ["energetic", "tràn đầy năng lượng"]
-]);
+  function start() {
+    GeminiKit.vocab([
+      ["confident", "tự tin", "/ˈkɒn.fɪ.dənt/"],
+      ["anxious", "lo âu", "/ˈæŋk.ʃəs/"],
+      ["energetic", "tràn đầy năng lượng"]
+    ]);
+  }
 </script>
+<script src="https://cdn.jsdelivr.net/gh/TranDucPr/GeminiKit@main/geminikit.js" onload="start()"></script>
 ```
 
 ### Cú pháp nhanh cho từng mini-app
