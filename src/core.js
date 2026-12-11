@@ -541,7 +541,8 @@ const GKCore = (() => {
         padding: 0;
         box-sizing: border-box;
         display: flex;
-        justify-content: center;
+        flex-direction: column;
+        align-items: center;
         transition: background-color 0.2s ease, color 0.2s ease;
         -webkit-font-smoothing: antialiased;
       }
@@ -605,27 +606,28 @@ const GKCore = (() => {
       /* Container card */
       .gk-card {
         width: 100%;
-        max-width: 680px;
-        min-height: 100dvh;
+        max-width: 640px;
+        margin: auto 0;
         background-color: transparent;
         padding: 20px 24px 24px;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 16px;
+        gap: 18px;
+      }
+
+      .gk-root.gk-embedded {
+        min-height: auto;
       }
 
       .gk-root.gk-embedded .gk-card {
-        min-height: 540px;
+        margin: 0;
       }
 
       .gk-main {
-        flex: 1;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 16px;
-        padding: 8px 0;
+        gap: 14px;
       }
 
       .gk-footer {
@@ -1041,7 +1043,7 @@ const GKCore = (() => {
         position: relative;
         display: grid;
         width: 100%;
-        min-height: 290px;
+        min-height: 230px;
         border: none;
         padding: 0;
         background: transparent;
@@ -1064,7 +1066,7 @@ const GKCore = (() => {
       .gk-fc-face {
         grid-area: 1 / 1;
         position: relative;
-        min-height: 290px;
+        min-height: 230px;
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
         background-color: var(--gk-surface);
@@ -1467,6 +1469,8 @@ const GKCore = (() => {
        * =========================================================== */
       .gk-pack-shell {
         width: 100%;
+        max-width: 640px;
+        margin: auto 0;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1474,8 +1478,7 @@ const GKCore = (() => {
 
       .gk-pack-nav {
         width: 100%;
-        max-width: 680px;
-        padding: 14px 24px 0;
+        padding: 16px 24px 0;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -1553,9 +1556,8 @@ const GKCore = (() => {
       }
 
       .gk-list {
-        flex: 1;
-        max-height: calc(100dvh - 320px);
-        min-height: 160px;
+        max-height: min(400px, calc(100dvh - 280px));
+        min-height: 140px;
         overflow-y: auto;
         border: 2px solid var(--gk-border);
         border-radius: 16px;
