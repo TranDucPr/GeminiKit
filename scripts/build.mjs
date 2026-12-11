@@ -21,6 +21,8 @@ const orderedFiles = [
   "src/modules/quiz.js",
   "src/modules/fill.js",
   "src/modules/timer.js",
+  "src/modules/checklist.js",
+  "src/modules/short-answer.js",
   "src/index.js"
 ];
 
@@ -37,7 +39,7 @@ const chunks = orderedFiles.map((relPath) => {
 const banner = `/*!
  * GeminiKit v1.0.0 (alias: EngKit)
  * Bộ mini-app học tập phong cách Duolingo dành cho Gemini Canvas
- * Modules: vocab · flashcard · scramble · match · quiz · fill · timer · pack
+ * Modules: vocab · flashcard · scramble · match · quiz · fill · timer · checklist · shortAnswer · pack
  * Auto-generated from src/ via: node scripts/build.mjs
  */`;
 

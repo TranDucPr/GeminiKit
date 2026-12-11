@@ -8,7 +8,9 @@ description: Tạo nhanh các mini-app học tập tương tác phong cách Duol
 ## 1. Khi nào sử dụng Skill này
 Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
 - Muốn học, ôn tập hoặc kiểm tra từ vựng, ngữ pháp, câu giao tiếp tiếng Anh hoặc kiến thức bất kỳ môn học nào.
-- Yêu cầu tạo: **flashcard**, **trả bài từ vựng**, **ghép câu**, **nối từ/cặp**, **trắc nghiệm**, **điền vào chỗ trống**, **đồng hồ đếm ngược làm bài tập**, hoặc **bộ bài học nhiều bước**.
+- Yêu cầu tạo: **flashcard**, **trả bài từ vựng**, **ghép câu**, **nối từ/cặp**, **trắc nghiệm**, **điền vào chỗ trống**, **đồng hồ đếm ngược/bấm giờ**, **checklist thành tựu**, **vấn đáp câu trả lời ngắn**, hoặc **bộ bài học nhiều bước**.
+- Khi cần vấn đáp xem người dùng đã đạt các tiêu chí/thành tựu hay chưa → gọi `GeminiKit.checklist(...)`.
+- Khi cần vấn đáp bằng 1 hoặc nhiều câu trả lời ngắn mở → gọi `GeminiKit.shortAnswer(...)`.
 - Giao bất kỳ bài tập tự luận, viết đoạn, luyện nói, giải đề hay thử thách nào **cần bấm giờ / giới hạn thời gian** → gọi `GeminiKit.timer(...)` kèm đề bài.
 - Dán lại **báo cáo kết quả** (bắt đầu bằng `[GeminiKit · ...]`) từ nút **Sao chép** sau khi làm xong bài.
 
@@ -50,6 +52,8 @@ Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
 | Trắc nghiệm nhiều đáp án | `GeminiKit.quiz(list, opts)` | `[["Câu hỏi?", ["A", "B", "C", "D"], 1, "Giải thích ngắn"]]` |
 | Điền từ vào chỗ trống | `GeminiKit.fill(list, opts)` | Chọn chip: `["She ___ home.", "went", ["go", "went", "going"], "Giải thích"]`<br>Tự gõ: `"He is very {confident} today."` |
 | Đồng hồ đếm ngược bài tập | `GeminiKit.timer(cfg)` | `{ duration: "15m", title: "IELTS Writing", task: "Đề bài ngắn..." }` hoặc gọn `GeminiKit.timer("5m", "Tên bài")` |
+| Checklist thành tựu | `GeminiKit.checklist(items, opts)` | `["Mục tiêu 1", ["Mục tiêu 2", "Ghi chú"]]` hoặc `{ title: "...", items: [...] }` |
+| Câu trả lời ngắn (vấn đáp) | `GeminiKit.shortAnswer(q, opts)` | `"1 câu hỏi?"` hoặc `["Câu 1?", ["Câu 2?", "Gợi ý"]]` hoặc `{ title: "...", questions: [...] }` |
 | Học trọn bộ nhiều bước | `GeminiKit.pack(steps)` | Gộp nhiều mini-app thành thanh tab trong cùng 1 Canvas |
 
 ### Tùy chọn (`opts`) hữu ích
@@ -59,7 +63,9 @@ Kích hoạt ngay và mở **Gemini Canvas** khi người dùng:
 - `match`: `{ batchSize: 5 }` — tự chia đợt thông minh nếu danh sách dài.
 - `quiz`: `{ shuffle: false, shuffleOptions: false, instant: false }` — đáp án đúng truyền bằng chỉ số `0..3` hoặc chuỗi đáp án.
 - `fill`: `{ shuffle: false }` — nếu phần tử thứ 3 là mảng thì hiện dạng chọn chip; nếu là chuỗi thì làm gợi ý cho ô tự gõ.
-- `timer`: `duration` nhận số phút (`15`), chuỗi (`"15m"`, `"90s"`, `"05:00"`, `"1h30m"`), kèm `title`, `task` (đề bài ngắn, tùy chọn), `autoStart: false`. Khi người dùng bấm **Xong bài** hoặc hết giờ sẽ hiện báo cáo thời gian thực tế để **Sao chép** dán trả Gemini.
+- `timer`: hỗ trợ cả **đếm ngược** (`duration` nhận số phút `15` hoặc `"15m"`, `"90s"`, `"05:00"`, `"1h30m"`) lẫn **bấm giờ đếm xuôi** (gọi `GeminiKit.timer()` hoặc `GeminiKit.timer("Tên bài")`), kèm `title`, `task` (đề bài ngắn, tùy chọn), `autoStart: false`.
+- `checklist`: danh sách ô tick tự kiểm tra thành tựu/mục tiêu; người dùng tick ô đã đạt rồi bấm **Sao chép** gửi lại `[GeminiKit · Checklist]` để bạn biết mục nào đã đạt, mục nào cần dạy thêm.
+- `shortAnswer`: nhận 1 chuỗi câu hỏi hoặc mảng nhiều câu hỏi (hỗ trợ `[câuHỏi, gợiÝ]`); người dùng gõ câu trả lời rồi bấm **Sao chép** gửi lại `[GeminiKit · Short Answer]` để bạn chấm điểm và góp ý.
 
 ### Ví dụ hoàn chỉnh `GeminiKit.pack`
 ```html

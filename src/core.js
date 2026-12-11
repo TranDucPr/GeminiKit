@@ -1512,6 +1512,197 @@ const GKCore = (() => {
       }
 
       /* ===========================================================
+       * MODULE: CHECKLIST & SHORT-ANSWER
+       * =========================================================== */
+      .gk-section-title {
+        margin: 0;
+        font-size: clamp(19px, 4.2vw, 24px);
+        font-weight: 900;
+        color: var(--gk-text);
+        line-height: 1.3;
+      }
+
+      .gk-checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .gk-check-item {
+        width: 100%;
+        min-height: 54px;
+        padding: 13px 16px;
+        border-radius: 16px;
+        border: 2px solid var(--gk-border);
+        background-color: var(--gk-surface);
+        color: var(--gk-text);
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        box-shadow: 0 3px 0 var(--gk-border-lip);
+        transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .gk-check-item:hover {
+        border-color: var(--gk-border-focus);
+        background-color: var(--gk-surface-sub);
+      }
+
+      .gk-check-item:active {
+        transform: translateY(3px);
+        box-shadow: 0 0 0 var(--gk-border-lip);
+      }
+
+      .gk-check-item.is-checked {
+        background-color: var(--gk-green-soft);
+        border-color: var(--gk-green);
+        box-shadow: 0 3px 0 var(--gk-green-lip);
+      }
+
+      .gk-check-item.is-checked:active {
+        box-shadow: 0 0 0 var(--gk-green-lip);
+      }
+
+      .gk-check-box {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        border: 2px solid var(--gk-border-focus);
+        background-color: var(--gk-surface);
+        color: #FFFFFF;
+        font-size: 15px;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .gk-check-item.is-checked .gk-check-box {
+        background-color: var(--gk-green);
+        border-color: var(--gk-green);
+      }
+
+      .gk-check-body {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .gk-check-text {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.35;
+        color: var(--gk-text);
+        word-break: break-word;
+      }
+
+      .gk-check-item.is-checked .gk-check-text {
+        color: var(--gk-green-text);
+      }
+
+      .gk-check-note {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--gk-muted);
+        line-height: 1.4;
+      }
+
+      .gk-sa-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .gk-sa-card {
+        background-color: var(--gk-surface);
+        border: 2px solid var(--gk-border);
+        border-radius: 18px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: border-color 0.15s ease;
+      }
+
+      .gk-sa-card.is-filled {
+        border-color: var(--gk-green);
+      }
+
+      .gk-sa-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        cursor: pointer;
+      }
+
+      .gk-sa-num {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background-color: var(--gk-surface-sub);
+        border: 2px solid var(--gk-border);
+        color: var(--gk-muted);
+        font-size: 13px;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .gk-sa-card.is-filled .gk-sa-num {
+        background-color: var(--gk-green);
+        border-color: var(--gk-green);
+        color: #FFFFFF;
+      }
+
+      .gk-sa-q {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.4;
+        color: var(--gk-text);
+        word-break: break-word;
+      }
+
+      .gk-sa-hint {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--gk-muted);
+        line-height: 1.4;
+      }
+
+      .gk-textarea {
+        width: 100%;
+        padding: 12px 14px;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.5;
+        color: var(--gk-text);
+        background-color: var(--gk-surface-sub);
+        border: 2px solid var(--gk-border);
+        border-radius: 14px;
+        outline: none;
+        resize: vertical;
+        min-height: 68px;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .gk-textarea:focus {
+        border-color: var(--gk-blue);
+        background-color: var(--gk-surface);
+      }
+
+      /* ===========================================================
        * PACK (Multi-App Lesson Tabs)
        * =========================================================== */
       .gk-pack-shell {

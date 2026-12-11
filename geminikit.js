@@ -1,7 +1,7 @@
 /*!
  * GeminiKit v1.0.0 (alias: EngKit)
  * Bộ mini-app học tập phong cách Duolingo dành cho Gemini Canvas
- * Modules: vocab · flashcard · scramble · match · quiz · fill · timer · pack
+ * Modules: vocab · flashcard · scramble · match · quiz · fill · timer · checklist · shortAnswer · pack
  * Auto-generated from src/ via: node scripts/build.mjs
  */
 (function (global) {
@@ -1519,6 +1519,197 @@
           line-height: 1.5;
           max-width: 100%;
           text-align: left;
+        }
+
+        /* ===========================================================
+         * MODULE: CHECKLIST & SHORT-ANSWER
+         * =========================================================== */
+        .gk-section-title {
+          margin: 0;
+          font-size: clamp(19px, 4.2vw, 24px);
+          font-weight: 900;
+          color: var(--gk-text);
+          line-height: 1.3;
+        }
+
+        .gk-checklist {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .gk-check-item {
+          width: 100%;
+          min-height: 54px;
+          padding: 13px 16px;
+          border-radius: 16px;
+          border: 2px solid var(--gk-border);
+          background-color: var(--gk-surface);
+          color: var(--gk-text);
+          font-family: inherit;
+          text-align: left;
+          cursor: pointer;
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+          box-shadow: 0 3px 0 var(--gk-border-lip);
+          transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .gk-check-item:hover {
+          border-color: var(--gk-border-focus);
+          background-color: var(--gk-surface-sub);
+        }
+
+        .gk-check-item:active {
+          transform: translateY(3px);
+          box-shadow: 0 0 0 var(--gk-border-lip);
+        }
+
+        .gk-check-item.is-checked {
+          background-color: var(--gk-green-soft);
+          border-color: var(--gk-green);
+          box-shadow: 0 3px 0 var(--gk-green-lip);
+        }
+
+        .gk-check-item.is-checked:active {
+          box-shadow: 0 0 0 var(--gk-green-lip);
+        }
+
+        .gk-check-box {
+          width: 26px;
+          height: 26px;
+          border-radius: 8px;
+          border: 2px solid var(--gk-border-focus);
+          background-color: var(--gk-surface);
+          color: #FFFFFF;
+          font-size: 15px;
+          font-weight: 900;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          margin-top: 1px;
+          transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .gk-check-item.is-checked .gk-check-box {
+          background-color: var(--gk-green);
+          border-color: var(--gk-green);
+        }
+
+        .gk-check-body {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          min-width: 0;
+          flex: 1;
+        }
+
+        .gk-check-text {
+          font-size: 16px;
+          font-weight: 800;
+          line-height: 1.35;
+          color: var(--gk-text);
+          word-break: break-word;
+        }
+
+        .gk-check-item.is-checked .gk-check-text {
+          color: var(--gk-green-text);
+        }
+
+        .gk-check-note {
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--gk-muted);
+          line-height: 1.4;
+        }
+
+        .gk-sa-list {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .gk-sa-card {
+          background-color: var(--gk-surface);
+          border: 2px solid var(--gk-border);
+          border-radius: 18px;
+          padding: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          transition: border-color 0.15s ease;
+        }
+
+        .gk-sa-card.is-filled {
+          border-color: var(--gk-green);
+        }
+
+        .gk-sa-label {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          cursor: pointer;
+        }
+
+        .gk-sa-num {
+          width: 26px;
+          height: 26px;
+          border-radius: 8px;
+          background-color: var(--gk-surface-sub);
+          border: 2px solid var(--gk-border);
+          color: var(--gk-muted);
+          font-size: 13px;
+          font-weight: 900;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          margin-top: 1px;
+        }
+
+        .gk-sa-card.is-filled .gk-sa-num {
+          background-color: var(--gk-green);
+          border-color: var(--gk-green);
+          color: #FFFFFF;
+        }
+
+        .gk-sa-q {
+          font-size: 16px;
+          font-weight: 800;
+          line-height: 1.4;
+          color: var(--gk-text);
+          word-break: break-word;
+        }
+
+        .gk-sa-hint {
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--gk-muted);
+          line-height: 1.4;
+        }
+
+        .gk-textarea {
+          width: 100%;
+          padding: 12px 14px;
+          font-family: inherit;
+          font-size: 15px;
+          font-weight: 700;
+          line-height: 1.5;
+          color: var(--gk-text);
+          background-color: var(--gk-surface-sub);
+          border: 2px solid var(--gk-border);
+          border-radius: 14px;
+          outline: none;
+          resize: vertical;
+          min-height: 68px;
+          transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .gk-textarea:focus {
+          border-color: var(--gk-blue);
+          background-color: var(--gk-surface);
         }
 
         /* ===========================================================
@@ -3752,10 +3943,12 @@
 
   /* ==================== src/modules/timer.js ==================== */
   /**
-   * Module 7: GeminiKit.timer — Đồng hồ đếm ngược cho bài tập & luyện đề
+   * Module 7: GeminiKit.timer — Đồng hồ đếm ngược & bấm giờ tối giản
    * Cú pháp hỗ trợ:
-   *   GeminiKit.timer(15)                                  // 15 phút
-   *   GeminiKit.timer("15m", "IELTS Writing Task 1")       // chuỗi "15m", "90s", "05:00", "1h30m"
+   *   GeminiKit.timer(15)                              // Đếm ngược 15 phút
+   *   GeminiKit.timer("15m", "IELTS Writing Task 1")   // Đếm ngược "15m", "90s", "05:00", "1h30m"
+   *   GeminiKit.timer()                                // Bấm giờ đếm xuôi từ 00:00
+   *   GeminiKit.timer("Luyện nói Part 2")              // Bấm giờ đếm xuôi kèm tiêu đề
    *   GeminiKit.timer({ duration: "10m", title: "...", task: "...", autoStart: false })
    */
   const runTimer = (() => {
@@ -3766,14 +3959,12 @@
       const raw = String(input || "").trim().toLowerCase();
       if (!raw) return 0;
 
-      // Dạng HH:MM:SS hoặc MM:SS
       if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(raw)) {
         const parts = raw.split(":").map(Number);
         if (parts.length === 2) return parts[0] * 60 + parts[1];
         return parts[0] * 3600 + parts[1] * 60 + parts[2];
       }
 
-      // Dạng 1h30m20s / 15m / 90s / 15p
       const matches = [...raw.matchAll(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|g|giờ|m|min|mins|p|phút|s|sec|secs|giây)/g)];
       if (matches.length) {
         let total = 0;
@@ -3794,8 +3985,8 @@
       return 0;
     }
 
-    function formatClock(sec) {
-      const s = Math.max(0, Math.ceil(sec));
+    function formatClock(sec, isCountdown) {
+      const s = Math.max(0, isCountdown ? Math.ceil(sec) : Math.floor(sec));
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
       const r = s % 60;
@@ -3808,24 +3999,42 @@
       if (input && typeof input === "object" && !Array.isArray(input)) {
         const extra = typeof titleOrOpts === "object" && titleOrOpts !== null ? titleOrOpts : {};
         cfg = { ...extra, ...input, target: input.target || extra.target };
+      } else if (input === undefined || input === null || input === "") {
+        const extra = typeof titleOrOpts === "object" && titleOrOpts !== null ? titleOrOpts : {};
+        cfg = { ...extra, mode: "stopwatch" };
       } else {
         const opts = typeof titleOrOpts === "object" && titleOrOpts !== null ? titleOrOpts : (maybeOpts || {});
-        cfg = {
-          ...opts,
-          duration: input,
-          title: typeof titleOrOpts === "string" ? titleOrOpts : opts.title || ""
-        };
+        const parsed = parseDurationSec(input, opts.unit);
+        if (parsed > 0) {
+          cfg = {
+            ...opts,
+            duration: input,
+            title: typeof titleOrOpts === "string" ? titleOrOpts : opts.title || ""
+          };
+        } else {
+          // Nếu truyền chuỗi không phải thời gian -> hiểu là tiêu đề ở chế độ bấm giờ
+          cfg = {
+            ...opts,
+            mode: "stopwatch",
+            title: String(input).trim()
+          };
+        }
       }
 
       const totalSec =
-        cfg.seconds != null
-          ? Math.round(Number(cfg.seconds))
-          : cfg.minutes != null
-            ? Math.round(Number(cfg.minutes) * 60)
-            : parseDurationSec(cfg.duration != null ? cfg.duration : cfg.time, cfg.unit);
+        cfg.mode === "stopwatch"
+          ? 0
+          : cfg.seconds != null
+            ? Math.round(Number(cfg.seconds))
+            : cfg.minutes != null
+              ? Math.round(Number(cfg.minutes) * 60)
+              : parseDurationSec(cfg.duration != null ? cfg.duration : cfg.time, cfg.unit);
+
+      const isCountdown = cfg.mode !== "stopwatch" && totalSec > 0;
 
       return {
-        totalSec: totalSec > 0 ? totalSec : 0,
+        isCountdown,
+        totalSec: isCountdown ? totalSec : 0,
         title: String(cfg.title || "").trim(),
         task: String(cfg.task || cfg.prompt || cfg.desc || "").trim(),
         autoStart: Boolean(cfg.autoStart),
@@ -3840,15 +4049,12 @@
       GKCore.onReady(() => {
         const mount = GKCore.getMount(cfg);
 
-        if (!cfg.totalSec) {
-          GKCore.renderError(mount, "Thời gian đếm ngược không hợp lệ.");
-          return;
-        }
-
+        const isCountdown = cfg.isCountdown;
         const totalSec = cfg.totalSec;
-        let remainingSec = totalSec;
+
+        let valueSec = isCountdown ? totalSec : 0; // remaining (countdown) hoặc elapsed (stopwatch)
         let status = "idle"; // "idle" | "running" | "paused" | "done"
-        let endAt = 0;
+        let anchorTime = 0;
         let intervalId = null;
         let warnPlayed = false;
 
@@ -3861,39 +4067,50 @@
 
         GKCore.registerCleanup(clearTick);
 
-        function getRemaining() {
-          if (status !== "running") return remainingSec;
-          return Math.max(0, (endAt - performance.now()) / 1000);
+        function getCurrentSec() {
+          if (status !== "running") return valueSec;
+          if (isCountdown) {
+            return Math.max(0, (anchorTime - performance.now()) / 1000);
+          }
+          return Math.max(0, (performance.now() - anchorTime) / 1000);
         }
 
         function startTick() {
           clearTick();
+          if (status === "done") {
+            valueSec = isCountdown ? totalSec : 0;
+            warnPlayed = false;
+          }
           status = "running";
-          endAt = performance.now() + remainingSec * 1000;
+          anchorTime = isCountdown
+            ? performance.now() + valueSec * 1000
+            : performance.now() - valueSec * 1000;
           render();
+
           intervalId = setInterval(() => {
-            const left = getRemaining();
-            remainingSec = left;
+            const cur = getCurrentSec();
+            valueSec = cur;
             updateClockDom();
 
-            if (!warnPlayed && left > 0 && left <= Math.min(10, totalSec * 0.2)) {
-              warnPlayed = true;
-              GKCore.SFX.tap();
-            }
-
-            if (left <= 0) {
-              clearTick();
-              remainingSec = 0;
-              status = "done";
-              GKCore.SFX.finish();
-              showReport(true);
+            if (isCountdown) {
+              if (!warnPlayed && cur > 0 && cur <= Math.min(10, totalSec * 0.2)) {
+                warnPlayed = true;
+                GKCore.SFX.tap();
+              }
+              if (cur <= 0) {
+                clearTick();
+                valueSec = 0;
+                status = "done";
+                GKCore.SFX.finish();
+                render();
+              }
             }
           }, 200);
         }
 
         function pauseTick() {
           if (status !== "running") return;
-          remainingSec = getRemaining();
+          valueSec = getCurrentSec();
           clearTick();
           status = "paused";
           GKCore.SFX.tap();
@@ -3902,32 +4119,30 @@
 
         function resetTimer() {
           clearTick();
-          remainingSec = totalSec;
+          valueSec = isCountdown ? totalSec : 0;
           status = "idle";
           warnPlayed = false;
           GKCore.SFX.tap();
           render();
         }
 
-        function finishEarly() {
-          remainingSec = getRemaining();
-          clearTick();
-          status = "done";
-          GKCore.SFX.finish();
-          showReport(false);
+        function getProgressPct(cur) {
+          if (!isCountdown) return status === "running" ? 100 : cur > 0 ? 100 : 0;
+          const elapsed = Math.max(0, totalSec - cur);
+          return Math.min(100, Math.round((elapsed / totalSec) * 100));
         }
 
         function updateClockDom() {
-          const left = getRemaining();
-          const elapsed = Math.max(0, totalSec - left);
-          const pct = Math.min(100, Math.round((elapsed / totalSec) * 100));
-          const isWarn = left > 0 && left <= Math.min(30, totalSec * 0.2);
+          const cur = getCurrentSec();
+          const pct = getProgressPct(cur);
+          const isWarn = isCountdown && cur > 0 && cur <= Math.min(30, totalSec * 0.2);
+          const isDone = isCountdown && cur <= 0;
 
           const clockEl = mount.querySelector("#gk-timer-clock");
           if (clockEl) {
-            clockEl.textContent = formatClock(left);
+            clockEl.textContent = formatClock(cur, isCountdown);
             clockEl.classList.toggle("is-warn", isWarn);
-            clockEl.classList.toggle("is-done", left <= 0);
+            clockEl.classList.toggle("is-done", isDone);
           }
 
           const fillEl = mount.querySelector(".gk-fill");
@@ -3937,39 +4152,41 @@
           if (barEl) barEl.setAttribute("aria-valuenow", String(pct));
 
           const countEl = mount.querySelector(".gk-count");
-          if (countEl) countEl.textContent = `${pct}%`;
+          if (countEl && isCountdown) countEl.textContent = `${pct}%`;
         }
 
         function render() {
-          const left = getRemaining();
-          const elapsed = Math.max(0, totalSec - left);
-          const pct = Math.min(100, Math.round((elapsed / totalSec) * 100));
-          const isWarn = left > 0 && left <= Math.min(30, totalSec * 0.2);
+          const cur = getCurrentSec();
+          const pct = getProgressPct(cur);
+          const isWarn = isCountdown && cur > 0 && cur <= Math.min(30, totalSec * 0.2);
+          const isDone = status === "done" || (isCountdown && cur <= 0);
+          const countLabel = isCountdown ? `${pct}%` : "";
 
           let actionsHtml = "";
           if (status === "idle") {
             actionsHtml = `<button id="gk-t-start" class="gk-btn gk-btn-green" type="button">Bắt đầu</button>`;
           } else if (status === "running") {
             actionsHtml = `
+              <button id="gk-t-reset" class="gk-btn gk-btn-neutral" type="button">Đặt lại</button>
               <button id="gk-t-pause" class="gk-btn gk-btn-blue" type="button">Tạm dừng</button>
-              <button id="gk-t-done" class="gk-btn gk-btn-green" type="button">Xong bài</button>
             `;
           } else if (status === "paused") {
             actionsHtml = `
               <button id="gk-t-reset" class="gk-btn gk-btn-neutral" type="button">Đặt lại</button>
               <button id="gk-t-start" class="gk-btn gk-btn-green" type="button">Tiếp tục</button>
-              <button id="gk-t-done" class="gk-btn gk-btn-blue" type="button">Xong bài</button>
             `;
+          } else if (status === "done") {
+            actionsHtml = `<button id="gk-t-reset" class="gk-btn gk-btn-green" type="button">Đặt lại</button>`;
           }
 
           mount.innerHTML = `
             <div class="gk-card">
-              ${GKCore.topBarHtml(pct, `${pct}%`)}
+              ${GKCore.topBarHtml(pct, countLabel)}
 
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
                   ${cfg.title ? `<h1 class="gk-timer-title">${GKCore.esc(cfg.title)}</h1>` : ""}
-                  <div id="gk-timer-clock" class="gk-timer-clock ${isWarn ? "is-warn" : ""} ${left <= 0 ? "is-done" : ""}" aria-live="off">${formatClock(left)}</div>
+                  <div id="gk-timer-clock" class="gk-timer-clock ${isWarn ? "is-warn" : ""} ${isDone ? "is-done" : ""}" aria-live="off">${formatClock(cur, isCountdown)}</div>
                   ${cfg.task ? `<p class="gk-timer-task">${GKCore.esc(cfg.task)}</p>` : ""}
                 </div>
               </main>
@@ -3985,64 +4202,25 @@
           const startBtn = mount.querySelector("#gk-t-start");
           const pauseBtn = mount.querySelector("#gk-t-pause");
           const resetBtn = mount.querySelector("#gk-t-reset");
-          const doneBtn = mount.querySelector("#gk-t-done");
 
           if (startBtn) startBtn.addEventListener("click", () => { GKCore.SFX.tap(); startTick(); });
           if (pauseBtn) pauseBtn.addEventListener("click", pauseTick);
           if (resetBtn) resetBtn.addEventListener("click", resetTimer);
-          if (doneBtn) doneBtn.addEventListener("click", finishEarly);
-        }
-
-        function showReport(timedOut) {
-          const elapsedSec = Math.max(0.1, Number((totalSec - remainingSec).toFixed(1)));
-          const savedSec = Math.max(0, Number(remainingSec.toFixed(1)));
-          const statusLabel = timedOut ? "Hết giờ" : savedSec > 0 ? `Sớm ${GKCore.formatSec(savedSec)}` : "Đúng giờ";
-
-          const reportText = [
-            `[GeminiKit · Timer]${cfg.title ? ` ${cfg.title} |` : ""} Thực tế: ${GKCore.formatSec(elapsedSec)} / Mục tiêu: ${GKCore.formatSec(totalSec)} (${statusLabel})`,
-            cfg.task ? `Đề bài: ${cfg.task}` : ""
-          ]
-            .filter(Boolean)
-            .join("\n");
-
-          GKCore.renderReport(mount, {
-            title: timedOut ? "Hết giờ" : "Hoàn thành",
-            stats: [
-              { value: GKCore.formatSec(elapsedSec), label: "Thời gian làm", cls: "is-green" },
-              { value: GKCore.formatSec(totalSec), label: "Mục tiêu", cls: "is-blue" },
-              { value: statusLabel, label: "Trạng thái", cls: timedOut ? "is-amber" : "is-green" }
-            ],
-            rows: [
-              {
-                ok: !timedOut,
-                prompt: cfg.title || "Bài tập bấm giờ",
-                subHtml: cfg.task ? GKCore.esc(cfg.task) : `Hoàn thành trong <strong>${GKCore.formatSec(elapsedSec)}</strong>`,
-                pill: GKCore.formatSec(elapsedSec)
-              }
-            ],
-            reportText,
-            onRetry: () => {
-              remainingSec = totalSec;
-              status = "idle";
-              warnPlayed = false;
-              render();
-            }
-          });
         }
 
         GKCore.onKeydown((e) => {
-          if (status === "done") return;
           const tag = e.target && e.target.tagName;
           if (tag === "INPUT" || tag === "TEXTAREA") return;
 
           if (e.code === "Space") {
             e.preventDefault();
             if (status === "running") pauseTick();
+            else if (status === "done") resetTimer();
             else {
               GKCore.SFX.tap();
               startTick();
             }
-          } else if ((e.key === "r" || e.key === "R") && status === "paused") {
+          } else if (e.key === "r" || e.key === "R") {
             e.preventDefault();
             resetTimer();
           }
@@ -4050,6 +4228,381 @@
 
         if (cfg.autoStart) startTick();
         else render();
+      });
+    };
+  })();
+
+  /* ==================== src/modules/checklist.js ==================== */
+  /**
+   * Module 8: GeminiKit.checklist — Danh sách tự kiểm tra thành tựu / tiêu chí vấn đáp
+   * Cú pháp hỗ trợ:
+   *   GeminiKit.checklist(["Tiêu chí 1", "Tiêu chí 2"])
+   *   GeminiKit.checklist([["Tiêu chí 1", "Ghi chú ngắn"], ["Tiêu chí 2"]])
+   *   GeminiKit.checklist({ title: "Mục tiêu buổi học", items: [...] })
+   */
+  const runChecklist = (() => {
+    function normalizeInput(input, opts = {}) {
+      let rawItems = [];
+      let title = opts && opts.title ? String(opts.title).trim() : "";
+      let target = opts && opts.target;
+      let theme = opts && opts.theme;
+
+      if (Array.isArray(input)) {
+        rawItems = input;
+      } else if (input && typeof input === "object") {
+        rawItems = Array.isArray(input.items) ? input.items : [];
+        if (input.title) title = String(input.title).trim();
+        if (input.target) target = input.target;
+        if (input.theme) theme = input.theme;
+      }
+
+      const items = [];
+      rawItems.forEach((item, idx) => {
+        if (typeof item === "string" && item.trim()) {
+          items.push({ id: idx, text: item.trim(), note: "", checked: false });
+        } else if (Array.isArray(item) && item.length >= 1 && String(item[0]).trim()) {
+          items.push({
+            id: idx,
+            text: String(item[0]).trim(),
+            note: item[1] ? String(item[1]).trim() : "",
+            checked: Boolean(item[2])
+          });
+        } else if (item && typeof item === "object") {
+          const text = String(item.text || item.label || item.title || "").trim();
+          if (text) {
+            items.push({
+              id: idx,
+              text,
+              note: item.note || item.sub || item.desc ? String(item.note || item.sub || item.desc).trim() : "",
+              checked: Boolean(item.checked || item.done)
+            });
+          }
+        }
+      });
+
+      return { items, title, target, theme };
+    }
+
+    return function checklist(input, opts = {}) {
+      const cfg = normalizeInput(input, opts);
+
+      GKCore.onReady(() => {
+        const mount = GKCore.getMount(cfg);
+
+        if (!cfg.items.length) {
+          GKCore.renderError(mount, "Danh sách checklist trống hoặc sai định dạng.");
+          return;
+        }
+
+        const items = cfg.items.map((it) => ({ ...it }));
+        let copyTimer = null;
+
+        GKCore.registerCleanup(() => clearTimeout(copyTimer));
+
+        function buildReportText() {
+          const done = items.filter((it) => it.checked).length;
+          const total = items.length;
+          const pct = Math.round((done / total) * 100);
+          const header = `[GeminiKit · Checklist]${cfg.title ? ` ${cfg.title} —` : ""} ${done}/${total} (${pct}%)`;
+          const lines = items.map((it) => `${it.checked ? "✓" : "☐"} ${it.text}`);
+          return [header, ...lines].join("\n");
+        }
+
+        function toggleItem(id) {
+          const target = items.find((it) => it.id === id);
+          if (!target) return;
+          target.checked = !target.checked;
+
+          const doneCount = items.filter((it) => it.checked).length;
+          if (target.checked) {
+            if (doneCount === items.length) GKCore.SFX.finish();
+            else GKCore.SFX.correct();
+          } else {
+            GKCore.SFX.tap();
+          }
+          render();
+        }
+
+        function resetAll() {
+          GKCore.SFX.tap();
+          items.forEach((it) => { it.checked = false; });
+          render();
+        }
+
+        function render() {
+          const total = items.length;
+          const done = items.filter((it) => it.checked).length;
+          const pct = Math.round((done / total) * 100);
+
+          const listHtml = items
+            .map(
+              (it) => `
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked="${it.checked}"
+                  class="gk-check-item ${it.checked ? "is-checked" : ""}"
+                  data-check-id="${it.id}"
+                >
+                  <span class="gk-check-box" aria-hidden="true">${it.checked ? "✓" : ""}</span>
+                  <span class="gk-check-body">
+                    <span class="gk-check-text">${GKCore.esc(it.text)}</span>
+                    ${it.note ? `<span class="gk-check-note">${GKCore.esc(it.note)}</span>` : ""}
+                  </span>
+                </button>
+              `
+            )
+            .join("");
+
+          mount.innerHTML = `
+            <div class="gk-card">
+              ${GKCore.topBarHtml(pct, `${done}/${total}`)}
+
+              <main class="gk-main">
+                ${cfg.title ? `<h1 class="gk-section-title">${GKCore.esc(cfg.title)}</h1>` : ""}
+                <div class="gk-checklist" role="group" aria-label="${GKCore.esc(cfg.title || "Checklist")}">
+                  ${listHtml}
+                </div>
+              </main>
+
+              <footer class="gk-footer">
+                <div class="gk-actions">
+                  <button id="gk-cl-reset" class="gk-btn gk-btn-neutral" type="button" ${done === 0 ? "disabled" : ""}>Đặt lại</button>
+                  <button id="gk-cl-copy" class="gk-btn gk-btn-green" type="button">Sao chép</button>
+                </div>
+                <span id="gk-cl-status" class="gk-visually-hidden" role="status"></span>
+              </footer>
+            </div>
+          `;
+
+          GKCore.bindTopBar(mount);
+
+          mount.querySelectorAll("[data-check-id]").forEach((btn) => {
+            btn.addEventListener("click", () => toggleItem(Number(btn.getAttribute("data-check-id"))));
+          });
+
+          const resetBtn = mount.querySelector("#gk-cl-reset");
+          if (resetBtn) resetBtn.addEventListener("click", resetAll);
+
+          const copyBtn = mount.querySelector("#gk-cl-copy");
+          const statusEl = mount.querySelector("#gk-cl-status");
+          if (copyBtn) {
+            copyBtn.addEventListener("click", async () => {
+              GKCore.SFX.tap();
+              clearTimeout(copyTimer);
+              const ok = await GKCore.copyText(buildReportText());
+              copyBtn.textContent = ok ? "Đã chép!" : "Lỗi chép";
+              if (statusEl) statusEl.textContent = ok ? "Đã sao chép checklist" : "Không thể sao chép";
+              copyTimer = setTimeout(() => {
+                copyBtn.textContent = "Sao chép";
+                if (statusEl) statusEl.textContent = "";
+              }, 1600);
+            });
+          }
+        }
+
+        render();
+      });
+    };
+  })();
+
+  /* ==================== src/modules/short-answer.js ==================== */
+  /**
+   * Module 9: GeminiKit.shortAnswer — Vấn đáp 1 hoặc nhiều câu trả lời ngắn
+   * Cú pháp hỗ trợ:
+   *   GeminiKit.shortAnswer("Câu hỏi ngắn?")
+   *   GeminiKit.shortAnswer(["Câu hỏi 1?", "Câu hỏi 2?"])
+   *   GeminiKit.shortAnswer([["Câu hỏi 1?", "Gợi ý ngắn"], ["Câu hỏi 2?"]])
+   *   GeminiKit.shortAnswer({ title: "Vấn đáp nhanh", questions: [...] })
+   */
+  const runShortAnswer = (() => {
+    function normalizeInput(input, opts = {}) {
+      let rawQuestions = [];
+      let title = opts && opts.title ? String(opts.title).trim() : "";
+      let target = opts && opts.target;
+      let theme = opts && opts.theme;
+
+      if (typeof input === "string" && input.trim()) {
+        rawQuestions = [input.trim()];
+      } else if (Array.isArray(input)) {
+        rawQuestions = input;
+      } else if (input && typeof input === "object") {
+        const list = input.questions || input.items || (input.question ? [input.question] : []);
+        rawQuestions = Array.isArray(list) ? list : [];
+        if (input.title) title = String(input.title).trim();
+        if (input.target) target = input.target;
+        if (input.theme) theme = input.theme;
+      }
+
+      const questions = [];
+      rawQuestions.forEach((item, idx) => {
+        if (typeof item === "string" && item.trim()) {
+          questions.push({ id: idx, q: item.trim(), hint: "", value: "" });
+        } else if (Array.isArray(item) && item.length >= 1 && String(item[0]).trim()) {
+          questions.push({
+            id: idx,
+            q: String(item[0]).trim(),
+            hint: item[1] ? String(item[1]).trim() : "",
+            value: ""
+          });
+        } else if (item && typeof item === "object") {
+          const q = String(item.q || item.question || item.prompt || "").trim();
+          if (q) {
+            questions.push({
+              id: idx,
+              q,
+              hint: item.hint || item.note ? String(item.hint || item.note).trim() : "",
+              value: ""
+            });
+          }
+        }
+      });
+
+      return { questions, title, target, theme };
+    }
+
+    return function shortAnswer(input, opts = {}) {
+      const cfg = normalizeInput(input, opts);
+
+      GKCore.onReady(() => {
+        const mount = GKCore.getMount(cfg);
+
+        if (!cfg.questions.length) {
+          GKCore.renderError(mount, "Danh sách câu hỏi trả lời ngắn trống hoặc sai định dạng.");
+          return;
+        }
+
+        const items = cfg.questions.map((it) => ({ ...it }));
+        const startedAt = performance.now();
+        let copyTimer = null;
+
+        GKCore.registerCleanup(() => clearTimeout(copyTimer));
+
+        function buildReportText() {
+          const elapsedSec = Math.max(0.1, Number(((performance.now() - startedAt) / 1000).toFixed(1)));
+          const answered = items.filter((it) => it.value.trim().length > 0).length;
+          const header = `[GeminiKit · Short Answer]${cfg.title ? ` ${cfg.title} —` : ""} ${answered}/${items.length} | Thời gian: ${GKCore.formatSec(elapsedSec)}`;
+          const lines = items.map((it, i) => {
+            const ans = it.value.trim() || "(chưa trả lời)";
+            return items.length === 1
+              ? `Q: ${it.q}\nA: ${ans}`
+              : `${i + 1}. ${it.q}\n→ ${ans}`;
+          });
+          return [header, ...lines].join("\n");
+        }
+
+        function syncProgress() {
+          const total = items.length;
+          const answered = items.filter((it) => it.value.trim().length > 0).length;
+          const pct = Math.round((answered / total) * 100);
+
+          const fillEl = mount.querySelector(".gk-fill");
+          if (fillEl) fillEl.style.width = `${pct}%`;
+
+          const barEl = mount.querySelector(".gk-bar");
+          if (barEl) barEl.setAttribute("aria-valuenow", String(pct));
+
+          const countEl = mount.querySelector(".gk-count");
+          if (countEl) countEl.textContent = `${answered}/${total}`;
+
+          const copyBtn = mount.querySelector("#gk-sa-copy");
+          if (copyBtn) copyBtn.disabled = answered === 0;
+
+          const clearBtn = mount.querySelector("#gk-sa-clear");
+          if (clearBtn) clearBtn.disabled = answered === 0;
+
+          items.forEach((it) => {
+            const card = mount.querySelector(`[data-sa-card="${it.id}"]`);
+            if (card) card.classList.toggle("is-filled", it.value.trim().length > 0);
+          });
+        }
+
+        function render() {
+          const total = items.length;
+          const answered = items.filter((it) => it.value.trim().length > 0).length;
+          const pct = Math.round((answered / total) * 100);
+          const isSingle = total === 1;
+
+          const cardsHtml = items
+            .map(
+              (it, i) => `
+                <div class="gk-sa-card ${it.value.trim() ? "is-filled" : ""}" data-sa-card="${it.id}">
+                  <label for="gk-sa-input-${it.id}" class="gk-sa-label">
+                    ${isSingle ? "" : `<span class="gk-sa-num" aria-hidden="true">${i + 1}</span>`}
+                    <span class="gk-sa-q">${GKCore.esc(it.q)}</span>
+                  </label>
+                  ${it.hint ? `<div class="gk-sa-hint">${GKCore.esc(it.hint)}</div>` : ""}
+                  <textarea
+                    id="gk-sa-input-${it.id}"
+                    class="gk-textarea"
+                    rows="${isSingle ? 4 : 2}"
+                    data-sa-id="${it.id}"
+                  >${GKCore.esc(it.value)}</textarea>
+                </div>
+              `
+            )
+            .join("");
+
+          mount.innerHTML = `
+            <div class="gk-card">
+              ${GKCore.topBarHtml(pct, `${answered}/${total}`)}
+
+              <main class="gk-main">
+                ${cfg.title ? `<h1 class="gk-section-title">${GKCore.esc(cfg.title)}</h1>` : ""}
+                <div class="gk-sa-list">${cardsHtml}</div>
+              </main>
+
+              <footer class="gk-footer">
+                <div class="gk-actions">
+                  <button id="gk-sa-clear" class="gk-btn gk-btn-neutral" type="button" ${answered === 0 ? "disabled" : ""}>Xóa hết</button>
+                  <button id="gk-sa-copy" class="gk-btn gk-btn-green" type="button" ${answered === 0 ? "disabled" : ""}>Sao chép</button>
+                </div>
+                <span id="gk-sa-status" class="gk-visually-hidden" role="status"></span>
+              </footer>
+            </div>
+          `;
+
+          GKCore.bindTopBar(mount);
+
+          const areas = mount.querySelectorAll("[data-sa-id]");
+          areas.forEach((ta) => {
+            ta.addEventListener("input", () => {
+              const id = Number(ta.getAttribute("data-sa-id"));
+              const item = items.find((it) => it.id === id);
+              if (item) item.value = ta.value;
+              syncProgress();
+            });
+          });
+
+          if (areas[0]) areas[0].focus();
+
+          const clearBtn = mount.querySelector("#gk-sa-clear");
+          if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+              GKCore.SFX.tap();
+              items.forEach((it) => { it.value = ""; });
+              render();
+            });
+          }
+
+          const copyBtn = mount.querySelector("#gk-sa-copy");
+          const statusEl = mount.querySelector("#gk-sa-status");
+          if (copyBtn) {
+            copyBtn.addEventListener("click", async () => {
+              GKCore.SFX.finish();
+              clearTimeout(copyTimer);
+              const ok = await GKCore.copyText(buildReportText());
+              copyBtn.textContent = ok ? "Đã chép!" : "Lỗi chép";
+              if (statusEl) statusEl.textContent = ok ? "Đã sao chép câu trả lời" : "Không thể sao chép";
+              copyTimer = setTimeout(() => {
+                copyBtn.textContent = "Sao chép";
+                if (statusEl) statusEl.textContent = "";
+              }, 1600);
+            });
+          }
+        }
+
+        render();
       });
     };
   })();
@@ -4065,7 +4618,10 @@
     match: runMatch,
     quiz: runQuiz,
     fill: runFill,
-    timer: runTimer
+    timer: runTimer,
+    checklist: runChecklist,
+    shortAnswer: runShortAnswer,
+    "short-answer": runShortAnswer
   };
 
   function runPack(steps, opts = {}) {
@@ -4141,6 +4697,9 @@
     quiz: runQuiz,
     fill: runFill,
     timer: runTimer,
+    checklist: runChecklist,
+    shortAnswer: runShortAnswer,
+    "short-answer": runShortAnswer,
     pack: runPack,
     config: GKCore.setConfig,
     setTheme: (mode) => GKCore.Theme.set(mode),

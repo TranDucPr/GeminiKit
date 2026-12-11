@@ -326,6 +326,8 @@
         <button type="button" class="dm-tab" data-demo="quiz">Quiz</button>
         <button type="button" class="dm-tab" data-demo="fill">Fill</button>
         <button type="button" class="dm-tab" data-demo="timer">Timer</button>
+        <button type="button" class="dm-tab" data-demo="checklist">Checklist</button>
+        <button type="button" class="dm-tab" data-demo="shortAnswer">Short Answer</button>
         <button type="button" class="dm-tab" data-demo="pack">Pack (Combo)</button>
       </nav>
     </div>
@@ -460,7 +462,7 @@
           code: () => `GeminiKit.fill([\n  ["She ___ to London yesterday.", "went", ["go", "went", "going"], "Quá khứ đơn"],\n  "He is very {confident} before the interview."\n]);`
         },
         timer: {
-          desc: "Đồng hồ đếm ngược cho mọi bài tập có giới hạn thời gian (luyện viết, giải đề, nói), bấm Xong bài để ghi nhận thời gian thực tế và sao chép gửi lại Gemini.",
+          desc: "Đồng hồ đếm ngược & bấm giờ gọn nhẹ cho mọi bài tập (luyện viết, giải đề, luyện nói).",
           run: (target) =>
             GeminiKit.timer(
               {
@@ -471,6 +473,39 @@
               { target }
             ),
           code: () => `GeminiKit.timer({\n  duration: "15m",\n  title: "Viết đoạn văn 150 từ về AI",\n  task: "Trình bày 2 lợi ích và 1 thách thức của AI trong tự học."\n});`
+        },
+        checklist: {
+          desc: "Danh sách tự kiểm tra thành tựu / mục tiêu học tập bằng cách tick từng ô, rồi sao chép gửi lại Gemini.",
+          run: (target) =>
+            GeminiKit.checklist(
+              {
+                title: "Kiểm tra mục tiêu buổi học",
+                items: [
+                  ["Phân biệt được Past Simple và Present Perfect", "Biết khi nào dùng dấu hiệu thời gian cụ thể"],
+                  ["Tự đặt được ít nhất 3 câu ví dụ với 'since' và 'for'"],
+                  ["Nhớ được 5 từ vựng mới của chủ đề hôm nay"],
+                  ["Hoàn thành bài tập ghép câu không cần xem gợi ý"]
+                ]
+              },
+              { target }
+            ),
+          code: () => `GeminiKit.checklist({\n  title: "Kiểm tra mục tiêu buổi học",\n  items: [\n    ["Phân biệt được Past Simple và Present Perfect", "Dấu hiệu thời gian"],\n    "Tự đặt được 3 câu với since và for",\n    "Nhớ được 5 từ vựng mới"\n  ]\n});`
+        },
+        shortAnswer: {
+          desc: "Vấn đáp 1 hoặc nhiều câu trả lời ngắn mở, người dùng nhập câu trả lời rồi bấm Sao chép dán lại để Gemini chấm.",
+          run: (target) =>
+            GeminiKit.shortAnswer(
+              {
+                title: "Vấn đáp nhanh",
+                questions: [
+                  ["Đặt 1 câu tiếng Anh sử dụng từ 'resilient'.", "Có thể lấy ví dụ trong công việc hoặc học tập"],
+                  "Sự khác nhau cốt lõi giữa 'since' và 'for' là gì?",
+                  "Nêu 1 điểm bạn vẫn còn thấy khó nhớ nhất trong bài hôm nay."
+                ]
+              },
+              { target }
+            ),
+          code: () => `GeminiKit.shortAnswer([\n  ["Đặt 1 câu tiếng Anh với từ 'resilient'.", "Ngữ cảnh học tập hoặc công việc"],\n  "Sự khác nhau giữa 'since' và 'for' là gì?"\n]);`
         },
         pack: {
           desc: "Gộp nhiều mini-app thành 1 lộ trình học liền mạch ngay trong cùng 1 Gemini Canvas.",
