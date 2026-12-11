@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EngKit — Vocab</title>
+</head>
+<body>
+  <script>
+    /**
+     * EngKit v2 — Thư viện học tiếng Anh hợp nhất (Core + Module 1: Vocab)
+     * - Giao diện tối/sáng tự động thích ứng thiết bị & Gemini Web
+     * - Phong cách nút bấm 3D Duolingo (màu đơn sắc, không gradient)
+     * - Hiệu ứng âm thanh tổng hợp bằng Web Audio API (không cần file mp3 ngoài)
+     * - Báo cáo cuối bài có đo thời gian hoàn thành từng câu & tổng/trung bình
+     */
+    (function (global) {
+      "use strict";
+
+      const STYLE_ID = "ek-core-style";
+      let activeKeyHandler = null;
+
+      /* =====================================================================
+       * 1. BỘ ÂM THANH DUOLINGO (Tải trực tiếp MP3 từ GitHub qua jsDelivr)
+       * ===================================================================== */
+      const SFX = (() => {
+        const BASE = "https://cdn.jsdelivr.net/gh/TranDucPr/vocab-quiz-v2@main/Duolingo%20Sound/";
+        const FILES = {
+          correct: BASE + "duolingo-correct.mp3",
+          wrong: BASE + "duolingo-wrong.mp3",
+          finish: BASE + "duolingo-end-of-lesson.mp3"
+        };
+
+        let muted = false;
+        const pool = {};
+
+        Object.keys(FILES).forEach((key) => {
+          const audio = new Audio(FILES[key]);
+          audio.preload = "auto";
+          pool[key] = audio;
+        });
+
+        function play(key) {
+          if (muted || !pool[key]) return;
+          try {
+            const audio = pool[key];
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
+          } catch (_) {}
+        }
+
+        return {
+          get muted() { return muted; },
+          toggle() {
+            muted = !muted;
+            return muted;
+          },
+          tap() {},
+          correct() { play("correct"); },
+          wrong() { play("wrong"); },
+          finish() { play("finish"); }
+        };
+      })();
+
+      /* =====================================================================
+       * 2. QUẢN LÝ GIAO DIỆN SÁNG / TỐI THÍCH ỨNG
+       * ===================================================================== */
+      const Theme = (() => {
+        let override = null; // null = tự động theo thiết bị/Gemini, "dark" | "light"
+
+        function isDark() {
+          if (override) return override === "dark";
+          return !!(global.matchMedia && global.matchMedia("(prefers-color-scheme: dark)").matches);
+        }
+
+        function apply(root) {
+          if (!root) return;
+          root.setAttribute("data-theme", isDark() ? "dark" : "light");
+        }
+
+        function toggle(root) {
+          override = isDark() ? "light" : "dark";
+          apply(root);
+          return override;
+        }
+
+        if (global.matchMedia) {
+          const mq = global.matchMedia("(prefers-color-scheme: dark)");
+          const onChange = () => {
+            if (!override) apply(document.getElementById("ek-root"));
+          };
+          if (mq.addEventListener) mq.addEventListener("change", onChange);
+          else if (mq.addListener) mq.addListener(onChange);
+        }
+
+        return { isDark, apply, toggle };
+      })();
+
+      /* =====================================================================
+       * 3. TIỆN ÍCH CHUNG (DOM, HTML Escape, Clipboard, Format thời gian)
+       * ===================================================================== */
+      function ensureViewport() {
+        if (!document.querySelector('meta[name="viewport"]')) {
+          const meta = document.createElement("meta");
+          meta.name = "viewport";
+          meta.content = "width=device-width, initial-scale=1.0";
+          document.head.appendChild(meta);
+        }
+      }
+
+      function loadFonts() {
+        const href = "https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap";
+        if (!document.querySelector(`link[href="${href}"]`)) {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = href;
+          document.head.appendChild(link);
+        }
+      }
+
+      function esc(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[ch]);
+      }
+
+      function formatSec(sec) {
+        const val = Number(sec) || 0;
+        if (val >= 60) {
+          const m = Math.floor(val / 60);
+          const s = (val % 60).toFixed(1).replace(/\.0$/, "");
+          return `${m}p${s}s`;
+        }
+        return `${val.toFixed(1)}s`;
+      }
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      /* =====================================================================
+       * 4. CSS HỆ THỐNG (Duolingo Tactile + Adaptive Dark Mode — Zero Gradient)
+       * ===================================================================== */
+      function injectStyles() {
+        if (document.getElementById(STYLE_ID)) return;
+
+        const style = document.createElement("style");
+        style.id = STYLE_ID;
+        style.textContent = `
+          .ek-root {
+            /* Light Theme */
+            --ek-bg: #F7F8FA;
+            --ek-surface: #FFFFFF;
+            --ek-surface-sub: #F2F4F7;
+            --ek-border: #E5E5E5;
+            --ek-border-focus: #B5B5BD;
+            --ek-border-lip: #D4D4D8;
+            --ek-text: #1F2937;
+            --ek-muted: #777777;
+
+            --ek-green: #58CC02;
+            --ek-green-hover: #61E002;
+            --ek-green-lip: #46A302;
+            --ek-green-soft: #D7FFB8;
+            --ek-green-text: #46A302;
+
+            --ek-red: #FF4B4B;
+            --ek-red-hover: #FF5E5E;
+            --ek-red-lip: #EA2B2B;
+            --ek-red-soft: #FFDFE0;
+            --ek-red-text: #EA2B2B;
+
+            --ek-blue: #1CB0F6;
+            --ek-blue-lip: #1899D6;
+            --ek-blue-soft: #DDF4FF;
+            --ek-blue-text: #1899D6;
+
+            --ek-track: #E5E5E5;
+            --ek-highlight: rgba(255, 255, 255, 0.25);
+
+            font-family: "Nunito", system-ui, -apple-system, sans-serif;
+            background-color: var(--ek-bg);
+            color: var(--ek-text);
+            min-height: 100dvh;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            transition: background-color 0.2s ease, color 0.2s ease;
+          }
+
+          /* Dark Theme — đồng bộ màu nền Gemini Web */
+          .ek-root[data-theme="dark"] {
+            --ek-bg: #131314;
+            --ek-surface: #1E1F20;
+            --ek-surface-sub: #282A2C;
+            --ek-border: #333537;
+            --ek-border-focus: #5F6368;
+            --ek-border-lip: #0D0E0F;
+            --ek-text: #E3E3E3;
+            --ek-muted: #9AA0A6;
+
+            --ek-green: #58CC02;
+            --ek-green-hover: #65DB0B;
+            --ek-green-lip: #3D8F00;
+            --ek-green-soft: #1B3314;
+            --ek-green-text: #7AE82A;
+
+            --ek-red: #FF4B4B;
+            --ek-red-hover: #FF6161;
+            --ek-red-lip: #C92323;
+            --ek-red-soft: #381A1C;
+            --ek-red-text: #FF7B7B;
+
+            --ek-blue: #49C0F8;
+            --ek-blue-lip: #1899D6;
+            --ek-blue-soft: #162B36;
+            --ek-blue-text: #6AD0FF;
+
+            --ek-track: #2E3134;
+            --ek-highlight: rgba(255, 255, 255, 0.2);
+          }
+
+          .ek-card {
+            width: 100%;
+            max-width: 680px;
+            min-height: 100dvh;
+            background-color: transparent;
+            padding: 20px 24px 24px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+          }
+
+          .ek-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 18px;
+            padding: 12px 0;
+          }
+
+          .ek-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-top: 16px;
+            border-top: 2px solid var(--ek-border);
+          }
+
+          /* Top bar: Progress + Counter + Icon buttons */
+          .ek-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+          }
+
+          .ek-bar {
+            flex: 1;
+            height: 14px;
+            background-color: var(--ek-track);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+          }
+
+          .ek-fill {
+            height: 100%;
+            background-color: var(--ek-green);
+            border-radius: 999px;
+            position: relative;
+            transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+          }
+
+          .ek-fill::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 8px;
+            right: 8px;
+            height: 3px;
+            border-radius: 999px;
+            background-color: var(--ek-highlight);
+          }
+
+          .ek-count {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--ek-muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+          }
+
+          .ek-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            border: 2px solid var(--ek-border);
+            background-color: var(--ek-surface);
+            color: var(--ek-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            flex-shrink: 0;
+            box-shadow: 0 2px 0 var(--ek-border);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, color 0.15s ease, border-color 0.15s ease;
+          }
+
+          .ek-icon-btn:hover {
+            color: var(--ek-text);
+            border-color: var(--ek-border-focus);
+          }
+
+          .ek-icon-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 var(--ek-border);
+          }
+
+          .ek-icon-btn.is-muted {
+            opacity: 0.55;
+          }
+
+          /* Prompt Area */
+          .ek-prompt-wrap {
+            background-color: var(--ek-surface);
+            border: 2px solid var(--ek-border);
+            border-radius: 20px;
+            padding: 36px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+          }
+
+          .ek-dir {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background-color: var(--ek-blue-soft);
+            color: var(--ek-blue-text);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+          }
+
+          .ek-prompt {
+            margin: 0;
+            font-size: clamp(28px, 6vw, 36px);
+            font-weight: 900;
+            line-height: 1.25;
+            color: var(--ek-text);
+            word-break: break-word;
+          }
+
+          /* Input Field */
+          .ek-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+          }
+
+          .ek-input {
+            width: 100%;
+            height: 58px;
+            padding: 0 46px 0 18px;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ek-text);
+            background-color: var(--ek-surface);
+            border: 2px solid var(--ek-border);
+            border-radius: 16px;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+          }
+
+          .ek-input:focus {
+            border-color: var(--ek-border-focus);
+            background-color: var(--ek-surface);
+          }
+
+          .ek-input.is-ok {
+            border-color: var(--ek-green);
+            background-color: var(--ek-green-soft);
+            color: var(--ek-green-text);
+          }
+
+          .ek-input.is-err {
+            border-color: var(--ek-red);
+            background-color: var(--ek-red-soft);
+            color: var(--ek-red-text);
+          }
+
+          .ek-clear {
+            position: absolute;
+            right: 12px;
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background-color: var(--ek-surface-sub);
+            color: var(--ek-muted);
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+          }
+
+          .ek-clear:hover {
+            color: var(--ek-text);
+          }
+
+          /* Feedback Banner */
+          .ek-fb {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 16px;
+          }
+
+          .ek-fb.is-ok {
+            background-color: var(--ek-green-soft);
+            color: var(--ek-green-text);
+          }
+
+          .ek-fb.is-err {
+            background-color: var(--ek-red-soft);
+            color: var(--ek-red-text);
+          }
+
+          .ek-fb-title {
+            font-size: 16px;
+            font-weight: 900;
+            line-height: 1.25;
+          }
+
+          .ek-fb-ans {
+            margin-top: 3px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ek-text);
+          }
+
+          .ek-time-pill {
+            flex-shrink: 0;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background-color: var(--ek-surface);
+            border: 1.5px solid var(--ek-border);
+            color: var(--ek-muted);
+            font-size: 12px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+          }
+
+          /* Duolingo 3D Tactile Buttons */
+          .ek-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+          }
+
+          .ek-btn {
+            flex: 1;
+            height: 52px;
+            padding: 0 20px;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+          }
+
+          .ek-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none !important;
+            transform: translateY(2px);
+          }
+
+          .ek-btn-green {
+            background-color: var(--ek-green);
+            color: #FFFFFF;
+            box-shadow: 0 4px 0 var(--ek-green-lip);
+          }
+
+          .ek-btn-green:hover:not(:disabled) {
+            background-color: var(--ek-green-hover);
+          }
+
+          .ek-btn-green:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 var(--ek-green-lip);
+          }
+
+          .ek-btn-red {
+            background-color: var(--ek-red);
+            color: #FFFFFF;
+            box-shadow: 0 4px 0 var(--ek-red-lip);
+          }
+
+          .ek-btn-red:hover:not(:disabled) {
+            background-color: var(--ek-red-hover);
+          }
+
+          .ek-btn-red:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 var(--ek-red-lip);
+          }
+
+          .ek-btn-neutral {
+            background-color: var(--ek-surface);
+            color: var(--ek-text);
+            border-color: var(--ek-border);
+            box-shadow: 0 4px 0 var(--ek-border-lip);
+          }
+
+          .ek-btn-neutral:hover:not(:disabled) {
+            background-color: var(--ek-surface-sub);
+          }
+
+          .ek-btn-neutral:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 var(--ek-border-lip);
+          }
+
+          /* Report Screen */
+          .ek-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+          }
+
+          .ek-stat {
+            background-color: var(--ek-surface-sub);
+            border: 2px solid var(--ek-border);
+            border-radius: 16px;
+            padding: 12px 8px;
+            text-align: center;
+          }
+
+          .ek-stat-val {
+            font-size: 20px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+          }
+
+          .ek-stat-val.is-green { color: var(--ek-green-text); }
+          .ek-stat-val.is-blue { color: var(--ek-blue-text); }
+
+          .ek-stat-lbl {
+            margin-top: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--ek-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+          }
+
+          .ek-list {
+            flex: 1;
+            max-height: calc(100dvh - 300px);
+            min-height: 180px;
+            overflow-y: auto;
+            border: 2px solid var(--ek-border);
+            border-radius: 16px;
+            background-color: var(--ek-surface);
+          }
+
+          .ek-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-bottom: 1.5px solid var(--ek-border);
+          }
+
+          .ek-row:last-child {
+            border-bottom: none;
+          }
+
+          .ek-row-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+          }
+
+          .ek-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 900;
+            flex-shrink: 0;
+            margin-top: 1px;
+          }
+
+          .ek-dot.is-ok {
+            background-color: var(--ek-green-soft);
+            color: var(--ek-green-text);
+          }
+
+          .ek-dot.is-err {
+            background-color: var(--ek-red-soft);
+            color: var(--ek-red-text);
+          }
+
+          .ek-row-info {
+            min-width: 0;
+            flex: 1;
+          }
+
+          .ek-row-prompt {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--ek-text);
+            word-break: break-word;
+          }
+
+          .ek-row-sub {
+            margin-top: 2px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ek-muted);
+            word-break: break-word;
+          }
+
+          .ek-row-sub strong {
+            color: var(--ek-text);
+          }
+
+          .ek-error {
+            padding: 16px;
+            border-radius: 16px;
+            background-color: var(--ek-red-soft);
+            color: var(--ek-red-text);
+            font-weight: 800;
+            text-align: center;
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
+      /* SVG Icons tối giản cho nút Loa & Sáng/Tối */
+      const ICONS = {
+        soundOn: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`,
+        soundOff: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`,
+        sun: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>`,
+        moon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`
+      };
+
+      /**
+       * Tạo hoặc lấy vùng gắn giao diện chung cho mọi module EngKit
+       */
+      function getMount(opts = {}) {
+        ensureViewport();
+        loadFonts();
+        injectStyles();
+
+        if (activeKeyHandler) {
+          document.removeEventListener("keydown", activeKeyHandler);
+          activeKeyHandler = null;
+        }
+
+        let mount = opts.target
+          ? (typeof opts.target === "string" ? document.querySelector(opts.target) : opts.target)
+          : null;
+
+        if (!mount) {
+          document.body.style.margin = "0";
+          mount = document.getElementById("ek-root");
+          if (!mount) {
+            mount = document.createElement("div");
+            mount.id = "ek-root";
+            document.body.appendChild(mount);
+          }
+        }
+        mount.className = "ek-root";
+        Theme.apply(mount);
+        return mount;
+      }
+
+      /**
+       * Tạo thanh tiêu đề chung (Thanh tiến độ + bộ đếm + nút âm thanh + nút Sáng/Tối)
+       */
+      function topBarHtml(progressPct, countText) {
+        return `
+          <div class="ek-top">
+            <div class="ek-bar"><div class="ek-fill" style="width:${progressPct}%"></div></div>
+            <span class="ek-count">${esc(countText)}</span>
+            <button type="button" class="ek-icon-btn ${SFX.muted ? "is-muted" : ""}" id="ek-sfx" aria-label="Âm thanh">
+              ${SFX.muted ? ICONS.soundOff : ICONS.soundOn}
+            </button>
+            <button type="button" class="ek-icon-btn" id="ek-theme" aria-label="Giao diện">
+              ${Theme.isDark() ? ICONS.sun : ICONS.moon}
+            </button>
+          </div>
+        `;
+      }
+
+      function bindTopBar(mount) {
+        const sfxBtn = mount.querySelector("#ek-sfx");
+        const themeBtn = mount.querySelector("#ek-theme");
+
+        if (sfxBtn) {
+          sfxBtn.addEventListener("click", () => {
+            const isMuted = SFX.toggle();
+            sfxBtn.classList.toggle("is-muted", isMuted);
+            sfxBtn.innerHTML = isMuted ? ICONS.soundOff : ICONS.soundOn;
+          });
+        }
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            SFX.tap();
+            Theme.toggle(mount);
+            themeBtn.innerHTML = Theme.isDark() ? ICONS.sun : ICONS.moon;
+          });
+        }
+      }
+
+      /* =====================================================================
+       * 5. MODULE 1: TRẢ BÀI TỪ VỰNG (EngKit.vocab)
+       * ===================================================================== */
+      function runVocab(vocabList, opts = {}) {
+        const mount = getMount(opts);
+
+        if (!Array.isArray(vocabList) || vocabList.length === 0) {
+          mount.innerHTML = `<div class="ek-card"><div class="ek-error">Danh sách từ vựng trống.</div></div>`;
+          return;
+        }
+
+        const validList = vocabList.filter((item) => Array.isArray(item) && item.length >= 2);
+        if (validList.length === 0) {
+          mount.innerHTML = `<div class="ek-card"><div class="ek-error">Định dạng không hợp lệ.</div></div>`;
+          return;
+        }
+
+        let queue = [];
+        let idx = 0;
+        let results = [];
+        let checked = null; // null | { ok, userAns, timeSec }
+        let qStart = 0;
+
+        function reset() {
+          queue = validList
+            .map(([word, meaning]) =>
+              Math.random() < 0.5
+                ? { dir: "EN → VI", prompt: String(word).trim(), answer: String(meaning).trim() }
+                : { dir: "VI → EN", prompt: String(meaning).trim(), answer: String(word).trim() }
+            )
+            .sort(() => Math.random() - 0.5);
+          idx = 0;
+          results = [];
+          checked = null;
+          qStart = performance.now();
+          renderQuestion();
+        }
+
+        function checkAnswer(rawVal) {
+          if (checked) return;
+          const q = queue[idx];
+          const userAns = String(rawVal || "").trim();
+          const timeSec = Math.max(0.1, Number(((performance.now() - qStart) / 1000).toFixed(1)));
+          const ok = userAns.toLowerCase() === q.answer.toLowerCase();
+
+          checked = { ok, userAns, timeSec };
+          results.push({
+            prompt: q.prompt,
+            answer: q.answer,
+            userAns,
+            ok,
+            timeSec
+          });
+
+          if (ok) SFX.correct();
+          else SFX.wrong();
+
+          renderQuestion();
+        }
+
+        function nextQuestion() {
+          SFX.tap();
+          idx++;
+          checked = null;
+          if (idx >= queue.length) {
+            SFX.finish();
+            renderReport();
+          } else {
+            qStart = performance.now();
+            renderQuestion();
+          }
+        }
+
+        function renderQuestion() {
+          const q = queue[idx];
+          const total = queue.length;
+          const doneCount = checked ? idx + 1 : idx;
+          const pct = Math.round((doneCount / total) * 100);
+
+          const inputCls = checked ? (checked.ok ? "ek-input is-ok" : "ek-input is-err") : "ek-input";
+          const btnCls = !checked ? "ek-btn ek-btn-green" : checked.ok ? "ek-btn ek-btn-green" : "ek-btn ek-btn-red";
+          const btnText = !checked ? "Kiểm tra" : idx === total - 1 ? "Kết quả" : "Tiếp tục";
+
+          const fbHtml = checked
+            ? `
+              <div class="ek-fb ${checked.ok ? "is-ok" : "is-err"}">
+                <div>
+                  <div class="ek-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
+                  ${checked.ok ? "" : `<div class="ek-fb-ans">${esc(q.answer)}</div>`}
+                </div>
+                <span class="ek-time-pill">${formatSec(checked.timeSec)}</span>
+              </div>
+            `
+            : "";
+
+          mount.innerHTML = `
+            <div class="ek-card">
+              ${topBarHtml(pct, `${idx + 1}/${total}`)}
+
+              <div class="ek-main">
+                <div class="ek-prompt-wrap">
+                  <span class="ek-dir">${q.dir}</span>
+                  <h2 class="ek-prompt">${esc(q.prompt)}</h2>
+                </div>
+
+                <div class="ek-input-wrap">
+                  <input
+                    id="ek-input"
+                    class="${inputCls}"
+                    type="text"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    value="${checked ? esc(checked.userAns) : ""}"
+                    ${checked ? "disabled" : ""}
+                  />
+                  <button id="ek-clear" class="ek-clear" type="button" aria-label="Xóa">×</button>
+                </div>
+              </div>
+
+              <div class="ek-footer">
+                ${fbHtml}
+                <div class="ek-actions">
+                  <button id="ek-primary" class="${btnCls}" type="button" ${!checked ? "disabled" : ""}>
+                    ${btnText}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          bindTopBar(mount);
+
+          const input = mount.querySelector("#ek-input");
+          const clearBtn = mount.querySelector("#ek-clear");
+          const primaryBtn = mount.querySelector("#ek-primary");
+
+          if (!checked) {
+            const syncInput = () => {
+              const hasText = input.value.trim().length > 0;
+              clearBtn.style.display = input.value.length > 0 ? "flex" : "none";
+              primaryBtn.disabled = !hasText;
+            };
+            syncInput();
+            input.focus();
+
+            input.addEventListener("input", syncInput);
+            clearBtn.addEventListener("click", () => {
+              SFX.tap();
+              input.value = "";
+              syncInput();
+              input.focus();
+            });
+            primaryBtn.addEventListener("click", () => checkAnswer(input.value));
+          } else {
+            primaryBtn.addEventListener("click", nextQuestion);
+            primaryBtn.focus();
+          }
+        }
+
+        function renderReport() {
+          const total = results.length;
+          const okCount = results.filter((r) => r.ok).length;
+          const acc = Math.round((okCount / total) * 100);
+          const totalSec = results.reduce((sum, r) => sum + r.timeSec, 0);
+          const avgSec = totalSec / total;
+
+          const reportText = [
+            `Kết quả: ${okCount}/${total} (${acc}%) | Tổng: ${formatSec(totalSec)} | TB: ${formatSec(avgSec)}/câu`,
+            ...results.map((r) =>
+              r.ok
+                ? `✓ ${r.prompt} → ${r.userAns} (${formatSec(r.timeSec)})`
+                : `✗ ${r.prompt} → ${r.userAns || "(trống)"} | Đáp án: ${r.answer} (${formatSec(r.timeSec)})`
+            )
+          ].join("\n");
+
+          const rowsHtml = results
+            .map(
+              (r) => `
+                <div class="ek-row">
+                  <div class="ek-row-left">
+                    <span class="ek-dot ${r.ok ? "is-ok" : "is-err"}">${r.ok ? "✓" : "✗"}</span>
+                    <div class="ek-row-info">
+                      <div class="ek-row-prompt">${esc(r.prompt)}</div>
+                      <div class="ek-row-sub">
+                        <strong>${esc(r.userAns || "—")}</strong>
+                        ${r.ok ? "" : ` · Đáp án: <strong>${esc(r.answer)}</strong>`}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="ek-time-pill">${formatSec(r.timeSec)}</span>
+                </div>
+              `
+            )
+            .join("");
+
+          mount.innerHTML = `
+            <div class="ek-card">
+              ${topBarHtml(100, `${total}/${total}`)}
+
+              <div class="ek-main">
+                <div class="ek-stats">
+                  <div class="ek-stat">
+                    <div class="ek-stat-val is-green">${acc}%</div>
+                    <div class="ek-stat-lbl">${okCount}/${total} đúng</div>
+                  </div>
+                  <div class="ek-stat">
+                    <div class="ek-stat-val is-blue">${formatSec(totalSec)}</div>
+                    <div class="ek-stat-lbl">Tổng giờ</div>
+                  </div>
+                  <div class="ek-stat">
+                    <div class="ek-stat-val">${formatSec(avgSec)}</div>
+                    <div class="ek-stat-lbl">TB / câu</div>
+                  </div>
+                </div>
+
+                <div class="ek-list">${rowsHtml}</div>
+              </div>
+
+              <div class="ek-footer">
+                <div class="ek-actions">
+                  <button id="ek-copy" class="ek-btn ek-btn-neutral" type="button">Sao chép</button>
+                  <button id="ek-retry" class="ek-btn ek-btn-green" type="button">Làm lại</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          bindTopBar(mount);
+
+          const copyBtn = mount.querySelector("#ek-copy");
+          copyBtn.addEventListener("click", () => {
+            SFX.tap();
+            const ok = copyText(reportText);
+            copyBtn.textContent = ok ? "Đã chép" : "Lỗi";
+            setTimeout(() => {
+              copyBtn.textContent = "Sao chép";
+            }, 1500);
+          });
+
+          mount.querySelector("#ek-retry").addEventListener("click", () => {
+            SFX.tap();
+            reset();
+          });
+        }
+
+        // Phím Enter: nhấn lần 1 để Kiểm tra, nhấn lần 2 để Tiếp tục
+        activeKeyHandler = (e) => {
+          if (e.key !== "Enter" || idx >= queue.length) return;
+          if (!checked) {
+            const input = mount.querySelector("#ek-input");
+            if (input && input.value.trim().length > 0) {
+              e.preventDefault();
+              checkAnswer(input.value);
+            }
+          } else {
+            e.preventDefault();
+            nextQuestion();
+          }
+        };
+        document.addEventListener("keydown", activeKeyHandler);
+
+        reset();
+      }
+
+      // Xuất API hợp nhất (sẵn sàng cắm thêm .flashcard và .scramble)
+      global.EngKit = {
+        version: "2.0.0",
+        vocab: runVocab
+      };
+    })(window);
+
+    // --- CHẠY THỬ MODULE 1 ---
+    window.onload = function () {
+      EngKit.vocab([
+        ["confident", "tự tin"],
+        ["anxious", "lo âu"],
+        ["nervous", "hồi hộp"],
+        ["excited", "hào hứng"],
+        ["energetic", "tràn đầy năng lượng"]
+      ]);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>GeminiKit — Bộ Mini-App Học Tập cho Gemini Canvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --dm-bg: #F2F4F7;
+      --dm-surface: #FFFFFF;
+      --dm-surface-sub: #F7F8FA;
+      --dm-border: #E5E5E5;
+      --dm-lip: #D4D4D8;
+      --dm-text: #1F2937;
+      --dm-muted: #6B7280;
+      --dm-green: #58CC02;
+      --dm-green-lip: #46A302;
+      --dm-blue: #1CB0F6;
+      --dm-blue-lip: #1899D6;
+      --dm-blue-soft: #DDF4FF;
+      --dm-blue-text: #0F7FB5;
+      --dm-code-bg: #181A1B;
+      --dm-code-text: #E6EDF3;
+    }
+
+    html[data-gk-theme="dark"] {
+      --dm-bg: #0D0E0F;
+      --dm-surface: #18191B;
+      --dm-surface-sub: #1E1F20;
+      --dm-border: #2E3134;
+      --dm-lip: #0A0A0B;
+      --dm-text: #E3E3E3;
+      --dm-muted: #9AA0A6;
+      --dm-blue: #49C0F8;
+      --dm-blue-lip: #1899D6;
+      --dm-blue-soft: #162B36;
+      --dm-blue-text: #6AD0FF;
+      --dm-code-bg: #111213;
+      --dm-code-text: #E3E3E3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Nunito", system-ui, -apple-system, sans-serif;
+      background-color: var(--dm-bg);
+      color: var(--dm-text);
+      min-height: 100dvh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    :where(button, input, a):focus-visible {
+      outline: 3px solid var(--dm-blue);
+      outline-offset: 2px;
+    }
+
+    .dm-header {
+      background-color: var(--dm-surface);
+      border-bottom: 2px solid var(--dm-border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .dm-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dm-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dm-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background-color: var(--dm-green);
+      box-shadow: 0 3px 0 var(--dm-green-lip);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dm-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .dm-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dm-muted);
+    }
+
+    .dm-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dm-tab {
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--dm-border);
+      background-color: var(--dm-surface);
+      color: var(--dm-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--dm-lip);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dm-tab:hover {
+      color: var(--dm-text);
+    }
+
+    .dm-tab:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--dm-lip);
+    }
+
+    .dm-tab.is-active {
+      background-color: var(--dm-blue-soft);
+      border-color: var(--dm-blue);
+      color: var(--dm-blue-text);
+      box-shadow: 0 3px 0 var(--dm-blue-lip);
+    }
+
+    .dm-layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .dm-stage-wrap {
+      border: 2px solid var(--dm-border);
+      border-radius: 22px;
+      overflow: hidden;
+      background-color: var(--dm-surface);
+      box-shadow: 0 5px 0 var(--dm-lip);
+    }
+
+    .dm-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .dm-panel {
+      background-color: var(--dm-surface);
+      border: 2px solid var(--dm-border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dm-panel h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dm-desc {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--dm-muted);
+      line-height: 1.5;
+    }
+
+    .dm-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dm-field label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--dm-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .dm-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 2px solid var(--dm-border);
+      background-color: var(--dm-surface-sub);
+      color: var(--dm-text);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .dm-code {
+      margin: 0;
+      padding: 14px;
+      border-radius: 14px;
+      background-color: var(--dm-code-bg);
+      color: var(--dm-code-text);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .dm-btn {
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .dm-btn-green {
+      background-color: var(--dm-green);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--dm-green-lip);
+    }
+
+    .dm-btn-green:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--dm-green-lip);
+    }
+
+    .dm-btn-blue {
+      background-color: var(--dm-blue);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--dm-blue-lip);
+    }
+
+    .dm-btn-blue:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--dm-blue-lip);
+    }
+
+    .dm-tips {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--dm-muted);
+      line-height: 1.65;
+    }
+
+    .dm-tips code {
+      padding: 1px 6px;
+      border-radius: 6px;
+      background-color: var(--dm-surface-sub);
+      border: 1px solid var(--dm-border);
+      color: var(--dm-text);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .dm-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="dm-header">
+    <div class="dm-header-inner">
+      <div class="dm-brand">
+        <span class="dm-logo" aria-hidden="true">G</span>
+        <div>
+          <h1 class="dm-title">GeminiKit</h1>
+          <div class="dm-subtitle">Mini-App học tập cho Gemini Canvas</div>
+        </div>
+      </div>
+
+      <nav class="dm-nav" aria-label="Chọn mini-app dùng thử">
+        <button type="button" class="dm-tab is-active" data-demo="vocab">Vocab</button>
+        <button type="button" class="dm-tab" data-demo="flashcard">Flashcard</button>
+        <button type="button" class="dm-tab" data-demo="scramble">Scramble</button>
+        <button type="button" class="dm-tab" data-demo="match">Match</button>
+        <button type="button" class="dm-tab" data-demo="quiz">Quiz</button>
+        <button type="button" class="dm-tab" data-demo="fill">Fill</button>
+        <button type="button" class="dm-tab" data-demo="pack">Pack (Combo)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dm-layout">
+    <section class="dm-stage-wrap" aria-label="Bản xem trước mini-app">
+      <div id="demo-stage"></div>
+    </section>
+
+    <aside class="dm-side" aria-label="Mã nhúng nhanh và hướng dẫn">
+      <div class="dm-panel">
+        <h2>
+          <span>Mã gọi trong Gemini Canvas</span>
+          <span id="demo-badge" style="font-size:12px;color:var(--dm-blue-text);font-weight:800;">vocab</span>
+        </h2>
+        <p id="demo-desc" class="dm-desc"></p>
+
+        <div class="dm-field">
+          <label for="repo-input">GitHub Repo (user/repo@branch)</label>
+          <input id="repo-input" class="dm-input" type="text" value="TranDucPr/GeminiKit@main" spellcheck="false" autocomplete="off">
+        </div>
+
+        <pre class="dm-code"><code id="snippet-code"></code></pre>
+
+        <button id="copy-snippet" type="button" class="dm-btn dm-btn-green">Sao chép mã Canvas</button>
+      </div>
+
+      <div class="dm-panel">
+        <h2>Tạo Gemini Gem tự động gọi kit</h2>
+        <p class="dm-desc">
+          Dán prompt hướng dẫn vào phần <strong>Instructions</strong> của Gemini Gem (hoặc dán đầu cuộc trò chuyện). Sau đó chỉ cần nhắn: <em>"Cho mình học 8 từ IELTS về công nghệ bằng flashcard"</em>.
+        </p>
+        <button id="copy-gem-prompt" type="button" class="dm-btn dm-btn-blue">Sao chép Prompt cho Gemini Gem</button>
+        <span id="demo-status" role="status" style="font-size:12px;font-weight:800;color:var(--dm-blue-text);min-height:16px;"></span>
+      </div>
+
+      <div class="dm-panel">
+        <h2>Phím tắt nhanh</h2>
+        <ul class="dm-tips">
+          <li><code>Enter</code> — Kiểm tra / chuyển câu tiếp theo</li>
+          <li><code>Space</code> — Lật thẻ Flashcard</li>
+          <li><code>1</code> / <code>2</code> / <code>3</code> / <code>4</code> — Chấm thẻ hoặc chọn đáp án</li>
+          <li><code>S</code> — Nghe đọc phát âm tiếng Anh trên Flashcard</li>
+          <li><code>Backspace</code> — Gỡ từ cuối khi ghép câu Scramble</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script src="./geminikit.js"></script>
+  <script>
+    (function () {
+      const SAMPLE_VOCAB = [
+        ["confident", "tự tin", "/ˈkɒn.fɪ.dənt/"],
+        ["anxious", "lo âu", "/ˈæŋk.ʃəs/"],
+        ["nervous", "hồi hộp", "/ˈnɜː.vəs/"],
+        ["excited", "hào hứng", "/ɪkˈsaɪ.tɪd/"],
+        ["energetic", "tràn đầy năng lượng", "/ˌen.əˈdʒet.ɪk/"]
+      ];
+
+      const SAMPLE_FLASHCARD = [
+        ["resilient", "kiên cường, bền bỉ", "/rɪˈzɪl.jənt/", "She stayed resilient after every setback.", "IELTS"],
+        ["eloquent", "hùng biện, lưu loát", "/ˈel.ə.kwənt/", "He gave an eloquent speech at graduation.", "IELTS"],
+        ["meticulous", "tỉ mỉ, cẩn trọng", "/məˈtɪk.jə.ləs/", "She is meticulous about code quality.", "C1"],
+        ["pragmatic", "thực tế, thực dụng", "/præɡˈmæt.ɪk/", "We need a pragmatic solution right now.", "C1"],
+        ["ubiquitous", "có mặt khắp nơi", "/juːˈbɪk.wɪ.təs/", "Smartphones are ubiquitous in modern life.", "C2"]
+      ];
+
+      const SAMPLE_SCRAMBLE = [
+        ["Tôi đang học tiếng Anh mỗi ngày.", "I am learning English every day.", ["learns", "tomorrow"]],
+        ["Cô ấy đã đi Hà Nội vào tuần trước.", "She went to Hanoi last week.", ["go", "going"]],
+        ["Bạn có thể giúp tôi việc này không?", "Can you help me with this?", ["helping", "does"]],
+        ["Chúng tôi đã hoàn thành dự án đúng hạn.", "We finished the project on time.", ["finish", "in"]]
+      ];
+
+      const SAMPLE_MATCH = [
+        ["confident", "tự tin"],
+        ["anxious", "lo âu"],
+        ["resilient", "kiên cường"],
+        ["eloquent", "hùng biện"],
+        ["pragmatic", "thực tế"],
+        ["meticulous", "tỉ mỉ"]
+      ];
+
+      const SAMPLE_QUIZ = [
+        [
+          "Chọn dạng đúng của động từ: \"By the time we arrived, the movie ___ already started.\"",
+          ["has", "had", "was", "have"],
+          1,
+          "Hành động xảy ra trước một mốc quá khứ dùng thì Quá khứ hoàn thành (had + V3)."
+        ],
+        [
+          "Từ nào đồng nghĩa gần nhất với \"ubiquitous\"?",
+          ["Hiếm gặp", "Khó hiểu", "Có mặt khắp nơi", "Tạm thời"],
+          2,
+          "Ubiquitous = present, appearing, or found everywhere."
+        ],
+        [
+          "Cấu trúc điều kiện loại 2 diễn tả điều không có thật ở hiện tại là:",
+          ["If + S + V(s/es), S + will + V", "If + S + V2/ed, S + would + V", "If + S + had V3, S + would have V3", "If + S + am/is/are, S + V"],
+          1,
+          "Câu điều kiện loại 2 dùng Past Simple ở mệnh đề If và would + V nguyên mẫu ở mệnh đề chính."
+        ]
+      ];
+
+      const SAMPLE_FILL = [
+        ["She ___ to London yesterday.", "went", ["go", "goes", "went", "going"], "Có dấu hiệu 'yesterday' → dùng quá khứ đơn (went)."],
+        ["I have lived here ___ 2020.", "since", ["for", "since", "in", "at"], "Mốc thời gian cụ thể (2020) đi với 'since'."],
+        "He is very {confident} before the interview.",
+        ["If it ___ tomorrow, we will stay home.", "rains", "chia động từ 'rain' — điều kiện loại 1", "Điều kiện loại 1: mệnh đề If chia hiện tại đơn."]
+      ];
+
+      const DEMOS = {
+        vocab: {
+          desc: "Trả bài gõ nghĩa 2 chiều EN ↔ VI, chấm chính xác, phát âm TTS và đo tốc độ từng từ.",
+          run: (target) => GeminiKit.vocab(SAMPLE_VOCAB, { target }),
+          code: () => `GeminiKit.vocab([\n  ["confident", "tự tin", "/ˈkɒn.fɪ.dənt/"],\n  ["anxious", "lo âu", "/ˈæŋk.ʃəs/"],\n  ["energetic", "tràn đầy năng lượng"]\n]);`
+        },
+        flashcard: {
+          desc: "Lật thẻ 3D mượt mà, phát âm tốc độ thường & chậm 0.7x, tự chấm Đã nhớ / Chưa nhớ và ôn riêng thẻ quên.",
+          run: (target) => GeminiKit.flashcard(SAMPLE_FLASHCARD, { target }),
+          code: () => `GeminiKit.flashcard([\n  ["resilient", "kiên cường", "/rɪˈzɪl.jənt/", "She stayed resilient."],\n  ["eloquent", "hùng biện", "/ˈel.ə.kwənt/", "He gave an eloquent speech."]\n]);`
+        },
+        scramble: {
+          desc: "Ghép từ thành câu kiểu Duolingo với Word Bank và từ gây nhiễu (distractors).",
+          run: (target) => GeminiKit.scramble(SAMPLE_SCRAMBLE, { target }),
+          code: () => `GeminiKit.scramble([\n  ["Tôi đang học tiếng Anh mỗi ngày.", "I am learning English every day.", ["learns"]],\n  ["Cô ấy đã đi Hà Nội tuần trước.", "She went to Hanoi last week.", ["go"]]\n]);`
+        },
+        match: {
+          desc: "Nối cặp từ – nghĩa 2 cột theo từng đợt kiểu Duolingo Match Madness, đếm lỗi và tốc độ trung bình.",
+          run: (target) => GeminiKit.match(SAMPLE_MATCH, { target }),
+          code: () => `GeminiKit.match([\n  ["confident", "tự tin"],\n  ["anxious", "lo âu"],\n  ["resilient", "kiên cường"],\n  ["pragmatic", "thực tế"]\n]);`
+        },
+        quiz: {
+          desc: "Trắc nghiệm nhiều lựa chọn hỗ trợ phím 1-4, giải thích chi tiết — dùng tốt cho tiếng Anh lẫn mọi môn học.",
+          run: (target) => GeminiKit.quiz(SAMPLE_QUIZ, { target }),
+          code: () => `GeminiKit.quiz([\n  ["By the time we arrived, the movie ___ started.", ["has", "had", "was", "have"], 1, "Quá khứ hoàn thành: had + V3."],\n  ["Đồng nghĩa với 'ubiquitous'?", ["Hiếm gặp", "Khắp nơi", "Tạm thời"], 1]\n]);`
+        },
+        fill: {
+          desc: "Điền vào chỗ trống hỗ trợ cả 2 chế độ: chọn chip nhanh hoặc tự gõ (hỗ trợ cú pháp siêu gọn {đáp án}).",
+          run: (target) => GeminiKit.fill(SAMPLE_FILL, { target }),
+          code: () => `GeminiKit.fill([\n  ["She ___ to London yesterday.", "went", ["go", "went", "going"], "Quá khứ đơn"],\n  "He is very {confident} before the interview."\n]);`
+        },
+        pack: {
+          desc: "Gộp nhiều mini-app thành 1 lộ trình học liền mạch ngay trong cùng 1 Gemini Canvas.",
+          run: (target) =>
+            GeminiKit.pack(
+              [
+                { label: "1. Flashcard", type: "flashcard", data: SAMPLE_FLASHCARD.slice(0, 4) },
+                { label: "2. Nối cặp", type: "match", data: SAMPLE_MATCH.slice(0, 4) },
+                { label: "3. Trả bài", type: "vocab", data: SAMPLE_VOCAB.slice(0, 4) }
+              ],
+              { target }
+            ),
+          code: () => `const words = [\n  ["confident", "tự tin"],\n  ["anxious", "lo âu"],\n  ["resilient", "kiên cường"]\n];\nGeminiKit.pack([\n  { label: "1. Flashcard", type: "flashcard", data: words },\n  { label: "2. Nối cặp", type: "match", data: words },\n  { label: "3. Trả bài", type: "vocab", data: words }\n]);`
+        }
+      };
+
+      const stage = document.getElementById("demo-stage");
+      const repoInput = document.getElementById("repo-input");
+      const snippetCode = document.getElementById("snippet-code");
+      const demoDesc = document.getElementById("demo-desc");
+      const demoBadge = document.getElementById("demo-badge");
+      const statusEl = document.getElementById("demo-status");
+      const tabs = document.querySelectorAll("[data-demo]");
+
+      let activeKey = "vocab";
+
+      function buildCanvasSnippet(key) {
+        const repo = (repoInput.value || "TranDucPr/GeminiKit@main").trim();
+        return `<script src="https://cdn.jsdelivr.net/gh/${repo}/geminikit.js"><\/script>\n<script>\n${DEMOS[key].code()}\n<\/script>`;
+      }
+
+      function buildGemPrompt() {
+        const repo = (repoInput.value || "TranDucPr/GeminiKit@main").trim();
+        return `Khi người dùng muốn luyện tập, kiểm tra bài hoặc học bằng mini-app tương tác, hãy mở Gemini Canvas và chỉ xuất HTML siêu gọn dùng thư viện GeminiKit tải từ GitHub CDN:
+
+<script src="https://cdn.jsdelivr.net/gh/${repo}/geminikit.js"><\/script>
+<script>
+// Gọi đúng 1 trong các mini-app phù hợp:
+// 1) Trả bài từ vựng: GeminiKit.vocab([["word", "nghĩa", "/ipa/"], ...])
+// 2) Flashcard 3D:     GeminiKit.flashcard([["mặt trước", "mặt sau", "/ipa/", "câu ví dụ"], ...])
+// 3) Ghép câu:         GeminiKit.scramble([["câu tiếng Việt", "English sentence", ["từ nhiễu"]], ...])
+// 4) Nối cặp:          GeminiKit.match([["từ", "nghĩa"], ...])
+// 5) Trắc nghiệm:      GeminiKit.quiz([["Câu hỏi", ["A","B","C","D"], indexĐúng, "Giải thích"], ...])
+// 6) Điền chỗ trống:   GeminiKit.fill([["She ___ home.", "went", ["go","went"], "Giải thích"], "I {like} tea."])
+// 7) Lộ trình nhiều bước: GeminiKit.pack([{ label:"1. Thẻ nhớ", type:"flashcard", data }, ...])
+<\/script>
+
+Quy tắc:
+- KHÔNG tự viết CSS hay tự code lại giao diện từ đầu.
+- Chỉ truyền dữ liệu bài học gọn sạch vào GeminiKit.
+- Khi người dùng dán lại báo cáo kết quả từ nút "Sao chép", hãy phân tích lỗi sai và tạo ngay bài luyện tập mới tập trung vào điểm yếu đó.`;
+      }
+
+      function renderSnippet() {
+        snippetCode.textContent = buildCanvasSnippet(activeKey);
+        demoDesc.textContent = DEMOS[activeKey].desc;
+        demoBadge.textContent = `GeminiKit.${activeKey}()`;
+      }
+
+      function switchDemo(key) {
+        if (!DEMOS[key]) return;
+        activeKey = key;
+        tabs.forEach((btn) => {
+          const isCurrent = btn.getAttribute("data-demo") === key;
+          btn.classList.toggle("is-active", isCurrent);
+          btn.setAttribute("aria-current", isCurrent ? "page" : "false");
+        });
+        renderSnippet();
+        DEMOS[key].run(stage);
+      }
+
+      async function copyWithNotice(text, msg) {
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.cssText = "position:fixed;opacity:0;";
+          document.body.appendChild(ta);
+          ta.select();
+          try { ok = document.execCommand("copy"); } catch (_) {}
+          ta.remove();
+        }
+        statusEl.textContent = ok ? msg : "Không thể sao chép tự động, vui lòng bôi đen copy.";
+        setTimeout(() => { statusEl.textContent = ""; }, 2400);
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => switchDemo(btn.getAttribute("data-demo")));
+      });
+
+      repoInput.addEventListener("input", renderSnippet);
+
+      document.getElementById("copy-snippet").addEventListener("click", () => {
+        copyWithNotice(buildCanvasSnippet(activeKey), `Đã chép mã Canvas cho GeminiKit.${activeKey}()!`);
+      });
+
+      document.getElementById("copy-gem-prompt").addEventListener("click", () => {
+        copyWithNotice(buildGemPrompt(), "Đã chép Prompt mẫu — dán vào Gemini Gem Instructions!");
+      });
+
+      switchDemo("vocab");
+    })();
+  </script>
+</body>
+</html>
