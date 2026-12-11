@@ -214,7 +214,6 @@ const runFill = (() => {
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
-                placeholder="Gõ từ còn thiếu..."
                 value="${checked ? GKCore.esc(checked.userAns) : ""}"
                 ${checked ? "disabled" : ""}
               />
@@ -230,11 +229,6 @@ const runFill = (() => {
         const btnText = !checked ? "Kiểm tra" : idx === total - 1 ? "Kết quả" : "Tiếp tục";
         const primaryDisabled = !checked && (isChoiceMode ? !selectedChoice : true);
 
-        const fbTts =
-          checked && GKCore.TTS.supported() && GKCore.looksEnglish(fullSentence)
-            ? `<button type="button" class="gk-icon-btn is-blue" data-gk-speak="${GKCore.esc(fullSentence)}" data-gk-lang="${GKCore.esc(ttsLang)}" aria-label="Nghe câu hoàn chỉnh">${GKCore.ICONS.speak}</button>`
-            : "";
-
         const fbHtml = checked
           ? `
             <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
@@ -242,10 +236,6 @@ const runFill = (() => {
                 <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
                 ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án: ${GKCore.esc(q.answer)}</div>`}
                 ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
-              </div>
-              <div class="gk-fb-right">
-                ${fbTts}
-                <span class="gk-time-pill">${GKCore.formatSec(checked.timeSec)}</span>
               </div>
             </div>
           `
@@ -257,9 +247,8 @@ const runFill = (() => {
 
             <main class="gk-main">
               <div class="gk-prompt-wrap">
-                <span class="gk-badge is-green">ĐIỀN CHỖ TRỐNG</span>
                 <p class="gk-sentence">${formatSentenceHtml(q.sentence, blankValue, blankState)}</p>
-                ${q.hint ? `<p class="gk-subtext">Gợi ý: ${GKCore.esc(q.hint)}</p>` : ""}
+                ${q.hint ? `<p class="gk-subtext">${GKCore.esc(q.hint)}</p>` : ""}
               </div>
 
               ${inputAreaHtml}
@@ -277,7 +266,6 @@ const runFill = (() => {
         `;
 
         GKCore.bindTopBar(mount);
-        GKCore.bindTtsButtons(mount);
 
         const primaryBtn = mount.querySelector("#gk-primary");
         const blankEl = mount.querySelector("#gk-blank-preview");

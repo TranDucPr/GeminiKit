@@ -187,7 +187,6 @@ const runQuiz = (() => {
                 ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án đúng: ${GKCore.esc(q.options[q.answerIdx])}</div>`}
                 ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
               </div>
-              <span class="gk-time-pill">${GKCore.formatSec(checked.timeSec)}</span>
             </div>
           `
           : "";
@@ -198,7 +197,6 @@ const runQuiz = (() => {
 
             <main class="gk-main">
               <div class="gk-prompt-wrap">
-                <span class="gk-badge">${GKCore.esc(q.tag || "TRẮC NGHIỆM")}</span>
                 <h1 class="gk-prompt" style="font-size:clamp(20px,4.4vw,26px);">${GKCore.esc(q.question)}</h1>
               </div>
 

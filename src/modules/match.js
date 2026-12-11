@@ -210,22 +210,11 @@ const runMatch = (() => {
             ${GKCore.topBarHtml(pct, `${totalMatched}/${total}`, streakHtml)}
 
             <main class="gk-main">
-              <div style="text-align:center;">
-                <span class="gk-badge is-amber">NỐI CẶP TƯƠNG ỨNG${GKCore.esc(roundText)}</span>
-              </div>
-
               <div class="gk-match-grid">
                 <div class="gk-match-col" role="group" aria-label="Cột trái">${leftHtml}</div>
                 <div class="gk-match-col" role="group" aria-label="Cột phải">${rightHtml}</div>
               </div>
             </main>
-
-            <footer class="gk-footer">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:var(--gk-muted);">
-                <span>Chạm 1 ô bên trái và 1 ô bên phải để nối</span>
-                <span>Lỗi: <strong style="color:${mistakes ? "var(--gk-red-text)" : "var(--gk-text)"}">${mistakes}</strong></span>
-              </div>
-            </footer>
           </div>
         `;
 

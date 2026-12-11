@@ -171,7 +171,7 @@ const runScramble = (() => {
                 return `<button type="button" class="gk-chip ${chipState}" data-remove-id="${id}" ${checked ? "disabled" : ""}>${GKCore.esc(tok.text)}</button>`;
               })
               .join("")
-          : `<span class="gk-tray-placeholder">Chạm vào các từ bên dưới để ghép câu</span>`;
+          : "";
 
         const bankHtml = bank
           .map((tok) => {
@@ -187,11 +187,6 @@ const runScramble = (() => {
             : "gk-btn gk-btn-red";
         const btnText = !checked ? "Kiểm tra" : idx === total - 1 ? "Kết quả" : "Tiếp tục";
 
-        const fbTts =
-          checked && GKCore.TTS.supported() && GKCore.looksEnglish(q.answer)
-            ? `<button type="button" class="gk-icon-btn is-blue" data-gk-speak="${GKCore.esc(q.answer)}" data-gk-lang="${GKCore.esc(ttsLang)}" aria-label="Nghe câu đáp án">${GKCore.ICONS.speak}</button>`
-            : "";
-
         const fbHtml = checked
           ? `
             <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
@@ -199,10 +194,6 @@ const runScramble = (() => {
                 <div class="gk-fb-title">${checked.ok ? "Chuẩn xác!" : "Chưa đúng rồi"}</div>
                 ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.answer)}</div>`}
                 ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
-              </div>
-              <div class="gk-fb-right">
-                ${fbTts}
-                <span class="gk-time-pill">${GKCore.formatSec(checked.timeSec)}</span>
               </div>
             </div>
           `
@@ -214,7 +205,6 @@ const runScramble = (() => {
 
             <main class="gk-main">
               <div class="gk-prompt-wrap">
-                <span class="gk-badge is-purple">GHÉP CÂU</span>
                 <h1 class="gk-prompt">${GKCore.esc(q.prompt)}</h1>
               </div>
 
@@ -240,7 +230,6 @@ const runScramble = (() => {
         `;
 
         GKCore.bindTopBar(mount);
-        GKCore.bindTtsButtons(mount);
 
         mount.querySelectorAll("[data-pick-id]").forEach((btn) => {
           btn.addEventListener("click", () => pickToken(Number(btn.getAttribute("data-pick-id"))));

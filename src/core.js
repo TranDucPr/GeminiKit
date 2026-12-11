@@ -1071,7 +1071,7 @@ const GKCore = (() => {
         border: 2px solid var(--gk-border);
         border-radius: 22px;
         box-shadow: 0 5px 0 var(--gk-border-lip);
-        padding: 34px 24px 44px;
+        padding: 32px 24px;
         display: flex;
         flex-direction: column;
         align-items: center;

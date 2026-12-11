@@ -1081,7 +1081,7 @@
           border: 2px solid var(--gk-border);
           border-radius: 22px;
           box-shadow: 0 5px 0 var(--gk-border-lip);
-          padding: 34px 24px 44px;
+          padding: 32px 24px;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -2063,22 +2063,12 @@
           const btnText = !checked ? "Kiểm tra" : idx === total - 1 ? "Kết quả" : "Tiếp tục";
           const streakHtml = streak >= 2 ? `<span class="gk-streak">🔥 ${streak}</span>` : "";
 
-          const promptTts = q.speakOnPrompt ? GKCore.ttsButtonsHtml(q.speakText, ttsLang) : "";
-          const fbTts =
-            checked && !q.speakOnPrompt && GKCore.TTS.supported()
-              ? `<button type="button" class="gk-icon-btn is-blue" data-gk-speak="${GKCore.esc(q.speakText)}" data-gk-lang="${GKCore.esc(ttsLang)}" aria-label="Nghe phát âm đáp án">${GKCore.ICONS.speak}</button>`
-              : "";
-
           const fbHtml = checked
             ? `
               <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
                 <div class="gk-fb-body">
                   <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
                   ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.answer)}</div>`}
-                </div>
-                <div class="gk-fb-right">
-                  ${fbTts}
-                  <span class="gk-time-pill">${GKCore.formatSec(checked.timeSec)}</span>
                 </div>
               </div>
             `
@@ -2090,10 +2080,8 @@
 
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
-                  <span class="gk-badge">${GKCore.esc(q.dir)}</span>
                   <h1 class="gk-prompt"${q.speakOnPrompt ? ` lang="en"` : ""}>${GKCore.esc(q.prompt)}</h1>
                   ${q.speakOnPrompt && q.ipa ? `<div class="gk-fc-ipa">${GKCore.esc(q.ipa)}</div>` : ""}
-                  ${promptTts}
                 </div>
 
                 <div class="gk-input-wrap">
@@ -2105,7 +2093,6 @@
                     autocomplete="off"
                     autocapitalize="off"
                     spellcheck="false"
-                    placeholder="Gõ đáp án..."
                     value="${checked ? GKCore.esc(checked.userAns) : ""}"
                     ${checked ? "disabled" : ""}
                   />
@@ -2125,7 +2112,6 @@
           `;
 
           GKCore.bindTopBar(mount);
-          GKCore.bindTtsButtons(mount);
 
           const input = mount.querySelector("#gk-vocab-input");
           const clearBtn = mount.querySelector("#gk-clear");
@@ -2314,15 +2300,13 @@
 
           if (!flipped) {
             actions.innerHTML = `
-              <button id="gk-fc-flip-btn" class="gk-btn gk-btn-blue" type="button">
-                Lật thẻ <span style="opacity:0.75;font-size:12px;">(Space)</span>
-              </button>
+              <button id="gk-fc-flip-btn" class="gk-btn gk-btn-blue" type="button">Lật thẻ</button>
             `;
             actions.querySelector("#gk-fc-flip-btn").addEventListener("click", toggleFlip);
           } else {
             actions.innerHTML = `
-              <button id="gk-fc-miss" class="gk-btn gk-btn-red" type="button">Chưa nhớ (1)</button>
-              <button id="gk-fc-know" class="gk-btn gk-btn-green" type="button">Đã nhớ (2)</button>
+              <button id="gk-fc-miss" class="gk-btn gk-btn-red" type="button">Chưa nhớ</button>
+              <button id="gk-fc-know" class="gk-btn gk-btn-green" type="button">Đã nhớ</button>
             `;
             actions.querySelector("#gk-fc-miss").addEventListener("click", () => grade(false));
             actions.querySelector("#gk-fc-know").addEventListener("click", () => grade(true));
@@ -2334,7 +2318,6 @@
           const total = deck.length;
           const pct = Math.round((idx / total) * 100);
           const frontIsEn = GKCore.looksEnglish(card.front);
-          const speakTarget = frontIsEn ? card.front : GKCore.looksEnglish(card.back) ? card.back : card.front;
 
           mount.innerHTML = `
             <div class="gk-card">
@@ -2350,26 +2333,16 @@
                     aria-label="Lật thẻ flashcard"
                   >
                     <span class="gk-fc-face gk-fc-front">
-                      <span class="gk-badge">${GKCore.esc(card.tag || "MẶT TRƯỚC")}</span>
                       <span class="gk-prompt"${frontIsEn ? ` lang="en"` : ""}>${GKCore.esc(card.front)}</span>
                       ${card.ipa ? `<span class="gk-fc-ipa">${GKCore.esc(card.ipa)}</span>` : ""}
-                      <span class="gk-fc-hint">${GKCore.ICONS.flip} Chạm để lật thẻ</span>
                     </span>
 
                     <span class="gk-fc-face gk-fc-back">
-                      <span class="gk-badge is-green">MẶT SAU</span>
                       <span class="gk-prompt">${GKCore.esc(card.back)}</span>
                       ${card.example ? `<span class="gk-fc-example">${GKCore.esc(card.example)}</span>` : ""}
-                      <span class="gk-fc-hint">${GKCore.ICONS.flip} Chạm để xem lại mặt trước</span>
                     </span>
                   </button>
                 </div>
-
-                ${
-                  GKCore.TTS.supported()
-                    ? `<div class="gk-fc-controls">${GKCore.ttsButtonsHtml(speakTarget, ttsLang)}</div>`
-                    : ""
-                }
               </main>
 
               <footer class="gk-footer">
@@ -2379,14 +2352,9 @@
           `;
 
           GKCore.bindTopBar(mount);
-          GKCore.bindTtsButtons(mount);
 
           mount.querySelector("#gk-fc-card").addEventListener("click", toggleFlip);
           renderFooterActions();
-
-          if (autoSpeak && speakTarget) {
-            GKCore.TTS.speak(speakTarget, { lang: ttsLang });
-          }
         }
 
         function showReport() {
@@ -2434,10 +2402,6 @@
           if (e.code === "Space" || e.key === "ArrowUp" || e.key === "ArrowDown") {
             e.preventDefault();
             toggleFlip();
-          } else if (e.key === "s" || e.key === "S") {
-            const card = deck[idx];
-            const text = GKCore.looksEnglish(card.front) ? card.front : card.back;
-            GKCore.TTS.speak(text, { lang: ttsLang });
           } else if (flipped && (e.key === "1" || e.key === "ArrowLeft")) {
             e.preventDefault();
             grade(false);
@@ -2626,7 +2590,7 @@
                   return `<button type="button" class="gk-chip ${chipState}" data-remove-id="${id}" ${checked ? "disabled" : ""}>${GKCore.esc(tok.text)}</button>`;
                 })
                 .join("")
-            : `<span class="gk-tray-placeholder">Chạm vào các từ bên dưới để ghép câu</span>`;
+            : "";
 
           const bankHtml = bank
             .map((tok) => {
@@ -2642,11 +2606,6 @@
               : "gk-btn gk-btn-red";
           const btnText = !checked ? "Kiểm tra" : idx === total - 1 ? "Kết quả" : "Tiếp tục";
 
-          const fbTts =
-            checked && GKCore.TTS.supported() && GKCore.looksEnglish(q.answer)
-              ? `<button type="button" class="gk-icon-btn is-blue" data-gk-speak="${GKCore.esc(q.answer)}" data-gk-lang="${GKCore.esc(ttsLang)}" aria-label="Nghe câu đáp án">${GKCore.ICONS.speak}</button>`
-              : "";
-
           const fbHtml = checked
             ? `
               <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
@@ -2654,10 +2613,6 @@
                   <div class="gk-fb-title">${checked.ok ? "Chuẩn xác!" : "Chưa đúng rồi"}</div>
                   ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.answer)}</div>`}
                   ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
-                </div>
-                <div class="gk-fb-right">
-                  ${fbTts}
-                  <span class="gk-time-pill">${GKCore.formatSec(checked.timeSec)}</span>
                 </div>
               </div>
             `
@@ -2669,7 +2624,6 @@
 
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
-                  <span class="gk-badge is-purple">GHÉP CÂU</span>
                   <h1 class="gk-prompt">${GKCore.esc(q.prompt)}</h1>
                 </div>
 
@@ -2695,7 +2649,6 @@
           `;
 
           GKCore.bindTopBar(mount);
-          GKCore.bindTtsButtons(mount);
 
           mount.querySelectorAll("[data-pick-id]").forEach((btn) => {
             btn.addEventListener("click", () => pickToken(Number(btn.getAttribute("data-pick-id"))));
@@ -2995,22 +2948,11 @@
               ${GKCore.topBarHtml(pct, `${totalMatched}/${total}`, streakHtml)}
 
               <main class="gk-main">
-                <div style="text-align:center;">
-                  <span class="gk-badge is-amber">NỐI CẶP TƯƠNG ỨNG${GKCore.esc(roundText)}</span>
-                </div>
-
                 <div class="gk-match-grid">
                   <div class="gk-match-col" role="group" aria-label="Cột trái">${leftHtml}</div>
                   <div class="gk-match-col" role="group" aria-label="Cột phải">${rightHtml}</div>
                 </div>
               </main>
-
-              <footer class="gk-footer">
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:var(--gk-muted);">
-                  <span>Chạm 1 ô bên trái và 1 ô bên phải để nối</span>
-                  <span>Lỗi: <strong style="color:${mistakes ? "var(--gk-red-text)" : "var(--gk-text)"}">${mistakes}</strong></span>
-                </div>
-              </footer>
             </div>
           `;
 
@@ -3256,7 +3198,6 @@
                   ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án đúng: ${GKCore.esc(q.options[q.answerIdx])}</div>`}
                   ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
                 </div>
-                <span class="gk-time-pill">${GKCore.formatSec(checked.timeSec)}</span>
               </div>
             `
             : "";
@@ -3267,7 +3208,6 @@
 
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
-                  <span class="gk-badge">${GKCore.esc(q.tag || "TRẮC NGHIỆM")}</span>
                   <h1 class="gk-prompt" style="font-size:clamp(20px,4.4vw,26px);">${GKCore.esc(q.question)}</h1>
                 </div>
 
@@ -3579,7 +3519,6 @@
                   autocomplete="off"
                   autocapitalize="off"
                   spellcheck="false"
-                  placeholder="Gõ từ còn thiếu..."
                   value="${checked ? GKCore.esc(checked.userAns) : ""}"
                   ${checked ? "disabled" : ""}
                 />
@@ -3595,11 +3534,6 @@
           const btnText = !checked ? "Kiểm tra" : idx === total - 1 ? "Kết quả" : "Tiếp tục";
           const primaryDisabled = !checked && (isChoiceMode ? !selectedChoice : true);
 
-          const fbTts =
-            checked && GKCore.TTS.supported() && GKCore.looksEnglish(fullSentence)
-              ? `<button type="button" class="gk-icon-btn is-blue" data-gk-speak="${GKCore.esc(fullSentence)}" data-gk-lang="${GKCore.esc(ttsLang)}" aria-label="Nghe câu hoàn chỉnh">${GKCore.ICONS.speak}</button>`
-              : "";
-
           const fbHtml = checked
             ? `
               <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
@@ -3607,10 +3541,6 @@
                   <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
                   ${checked.ok ? "" : `<div class="gk-fb-ans">Đáp án: ${GKCore.esc(q.answer)}</div>`}
                   ${q.explain ? `<div class="gk-fb-explain">${GKCore.esc(q.explain)}</div>` : ""}
-                </div>
-                <div class="gk-fb-right">
-                  ${fbTts}
-                  <span class="gk-time-pill">${GKCore.formatSec(checked.timeSec)}</span>
                 </div>
               </div>
             `
@@ -3622,9 +3552,8 @@
 
               <main class="gk-main">
                 <div class="gk-prompt-wrap">
-                  <span class="gk-badge is-green">ĐIỀN CHỖ TRỐNG</span>
                   <p class="gk-sentence">${formatSentenceHtml(q.sentence, blankValue, blankState)}</p>
-                  ${q.hint ? `<p class="gk-subtext">Gợi ý: ${GKCore.esc(q.hint)}</p>` : ""}
+                  ${q.hint ? `<p class="gk-subtext">${GKCore.esc(q.hint)}</p>` : ""}
                 </div>
 
                 ${inputAreaHtml}
@@ -3642,7 +3571,6 @@
           `;
 
           GKCore.bindTopBar(mount);
-          GKCore.bindTtsButtons(mount);
 
           const primaryBtn = mount.querySelector("#gk-primary");
           const blankEl = mount.querySelector("#gk-blank-preview");

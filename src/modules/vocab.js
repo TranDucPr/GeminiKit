@@ -149,22 +149,12 @@ const runVocab = (() => {
         const btnText = !checked ? "Kiểm tra" : idx === total - 1 ? "Kết quả" : "Tiếp tục";
         const streakHtml = streak >= 2 ? `<span class="gk-streak">🔥 ${streak}</span>` : "";
 
-        const promptTts = q.speakOnPrompt ? GKCore.ttsButtonsHtml(q.speakText, ttsLang) : "";
-        const fbTts =
-          checked && !q.speakOnPrompt && GKCore.TTS.supported()
-            ? `<button type="button" class="gk-icon-btn is-blue" data-gk-speak="${GKCore.esc(q.speakText)}" data-gk-lang="${GKCore.esc(ttsLang)}" aria-label="Nghe phát âm đáp án">${GKCore.ICONS.speak}</button>`
-            : "";
-
         const fbHtml = checked
           ? `
             <div class="gk-fb ${checked.ok ? "is-ok" : "is-err"}" role="status">
               <div class="gk-fb-body">
                 <div class="gk-fb-title">${checked.ok ? "Chính xác!" : "Chưa đúng"}</div>
                 ${checked.ok ? "" : `<div class="gk-fb-ans">${GKCore.esc(q.answer)}</div>`}
-              </div>
-              <div class="gk-fb-right">
-                ${fbTts}
-                <span class="gk-time-pill">${GKCore.formatSec(checked.timeSec)}</span>
               </div>
             </div>
           `
@@ -176,10 +166,8 @@ const runVocab = (() => {
 
             <main class="gk-main">
               <div class="gk-prompt-wrap">
-                <span class="gk-badge">${GKCore.esc(q.dir)}</span>
                 <h1 class="gk-prompt"${q.speakOnPrompt ? ` lang="en"` : ""}>${GKCore.esc(q.prompt)}</h1>
                 ${q.speakOnPrompt && q.ipa ? `<div class="gk-fc-ipa">${GKCore.esc(q.ipa)}</div>` : ""}
-                ${promptTts}
               </div>
 
               <div class="gk-input-wrap">
@@ -191,7 +179,6 @@ const runVocab = (() => {
                   autocomplete="off"
                   autocapitalize="off"
                   spellcheck="false"
-                  placeholder="Gõ đáp án..."
                   value="${checked ? GKCore.esc(checked.userAns) : ""}"
                   ${checked ? "disabled" : ""}
                 />
@@ -211,7 +198,6 @@ const runVocab = (() => {
         `;
 
         GKCore.bindTopBar(mount);
-        GKCore.bindTtsButtons(mount);
 
         const input = mount.querySelector("#gk-vocab-input");
         const clearBtn = mount.querySelector("#gk-clear");

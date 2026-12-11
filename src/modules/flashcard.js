@@ -100,15 +100,13 @@ const runFlashcard = (() => {
 
         if (!flipped) {
           actions.innerHTML = `
-            <button id="gk-fc-flip-btn" class="gk-btn gk-btn-blue" type="button">
-              Lật thẻ <span style="opacity:0.75;font-size:12px;">(Space)</span>
-            </button>
+            <button id="gk-fc-flip-btn" class="gk-btn gk-btn-blue" type="button">Lật thẻ</button>
           `;
           actions.querySelector("#gk-fc-flip-btn").addEventListener("click", toggleFlip);
         } else {
           actions.innerHTML = `
-            <button id="gk-fc-miss" class="gk-btn gk-btn-red" type="button">Chưa nhớ (1)</button>
-            <button id="gk-fc-know" class="gk-btn gk-btn-green" type="button">Đã nhớ (2)</button>
+            <button id="gk-fc-miss" class="gk-btn gk-btn-red" type="button">Chưa nhớ</button>
+            <button id="gk-fc-know" class="gk-btn gk-btn-green" type="button">Đã nhớ</button>
           `;
           actions.querySelector("#gk-fc-miss").addEventListener("click", () => grade(false));
           actions.querySelector("#gk-fc-know").addEventListener("click", () => grade(true));
@@ -120,7 +118,6 @@ const runFlashcard = (() => {
         const total = deck.length;
         const pct = Math.round((idx / total) * 100);
         const frontIsEn = GKCore.looksEnglish(card.front);
-        const speakTarget = frontIsEn ? card.front : GKCore.looksEnglish(card.back) ? card.back : card.front;
 
         mount.innerHTML = `
           <div class="gk-card">
@@ -136,26 +133,16 @@ const runFlashcard = (() => {
                   aria-label="Lật thẻ flashcard"
                 >
                   <span class="gk-fc-face gk-fc-front">
-                    <span class="gk-badge">${GKCore.esc(card.tag || "MẶT TRƯỚC")}</span>
                     <span class="gk-prompt"${frontIsEn ? ` lang="en"` : ""}>${GKCore.esc(card.front)}</span>
                     ${card.ipa ? `<span class="gk-fc-ipa">${GKCore.esc(card.ipa)}</span>` : ""}
-                    <span class="gk-fc-hint">${GKCore.ICONS.flip} Chạm để lật thẻ</span>
                   </span>
 
                   <span class="gk-fc-face gk-fc-back">
-                    <span class="gk-badge is-green">MẶT SAU</span>
                     <span class="gk-prompt">${GKCore.esc(card.back)}</span>
                     ${card.example ? `<span class="gk-fc-example">${GKCore.esc(card.example)}</span>` : ""}
-                    <span class="gk-fc-hint">${GKCore.ICONS.flip} Chạm để xem lại mặt trước</span>
                   </span>
                 </button>
               </div>
-
-              ${
-                GKCore.TTS.supported()
-                  ? `<div class="gk-fc-controls">${GKCore.ttsButtonsHtml(speakTarget, ttsLang)}</div>`
-                  : ""
-              }
             </main>
 
             <footer class="gk-footer">
@@ -165,14 +152,9 @@ const runFlashcard = (() => {
         `;
 
         GKCore.bindTopBar(mount);
-        GKCore.bindTtsButtons(mount);
 
         mount.querySelector("#gk-fc-card").addEventListener("click", toggleFlip);
         renderFooterActions();
-
-        if (autoSpeak && speakTarget) {
-          GKCore.TTS.speak(speakTarget, { lang: ttsLang });
-        }
       }
 
       function showReport() {
@@ -220,10 +202,6 @@ const runFlashcard = (() => {
         if (e.code === "Space" || e.key === "ArrowUp" || e.key === "ArrowDown") {
           e.preventDefault();
           toggleFlip();
-        } else if (e.key === "s" || e.key === "S") {
-          const card = deck[idx];
-          const text = GKCore.looksEnglish(card.front) ? card.front : card.back;
-          GKCore.TTS.speak(text, { lang: ttsLang });
         } else if (flipped && (e.key === "1" || e.key === "ArrowLeft")) {
           e.preventDefault();
           grade(false);

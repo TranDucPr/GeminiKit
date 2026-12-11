@@ -361,17 +361,6 @@
         <button id="copy-gem-prompt" type="button" class="dm-btn dm-btn-blue">Sao chép Prompt cho Gemini Gem</button>
         <span id="demo-status" role="status" style="font-size:12px;font-weight:800;color:var(--dm-blue-text);min-height:16px;"></span>
       </div>
-
-      <div class="dm-panel">
-        <h2>Phím tắt nhanh</h2>
-        <ul class="dm-tips">
-          <li><code>Enter</code> — Kiểm tra / chuyển câu tiếp theo</li>
-          <li><code>Space</code> — Lật thẻ Flashcard</li>
-          <li><code>1</code> / <code>2</code> / <code>3</code> / <code>4</code> — Chấm thẻ hoặc chọn đáp án</li>
-          <li><code>S</code> — Nghe đọc phát âm tiếng Anh trên Flashcard</li>
-          <li><code>Backspace</code> — Gỡ từ cuối khi ghép câu Scramble</li>
-        </ul>
-      </div>
     </aside>
   </main>
 
@@ -440,12 +429,12 @@
 
       const DEMOS = {
         vocab: {
-          desc: "Trả bài gõ nghĩa 2 chiều EN ↔ VI, chấm chính xác, phát âm TTS và đo tốc độ từng từ.",
+          desc: "Trả bài gõ nghĩa 2 chiều EN ↔ VI, chấm chính xác và tổng kết tốc độ trong báo cáo.",
           run: (target) => GeminiKit.vocab(SAMPLE_VOCAB, { target }),
           code: () => `GeminiKit.vocab([\n  ["confident", "tự tin", "/ˈkɒn.fɪ.dənt/"],\n  ["anxious", "lo âu", "/ˈæŋk.ʃəs/"],\n  ["energetic", "tràn đầy năng lượng"]\n]);`
         },
         flashcard: {
-          desc: "Lật thẻ 3D mượt mà, phát âm tốc độ thường & chậm 0.7x, tự chấm Đã nhớ / Chưa nhớ và ôn riêng thẻ quên.",
+          desc: "Lật thẻ 3D mượt mà, tự chấm Đã nhớ / Chưa nhớ và ôn riêng thẻ quên.",
           run: (target) => GeminiKit.flashcard(SAMPLE_FLASHCARD, { target }),
           code: () => `GeminiKit.flashcard([\n  ["resilient", "kiên cường", "/rɪˈzɪl.jənt/", "She stayed resilient."],\n  ["eloquent", "hùng biện", "/ˈel.ə.kwənt/", "He gave an eloquent speech."]\n]);`
         },
