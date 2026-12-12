@@ -1945,41 +1945,12 @@ const GKCore = (() => {
           <div class="gk-fill" style="width:${clamped}%"></div>
         </div>
         ${extraHtml}
-        <span class="gk-count">${esc(countText)}</span>
-        <button type="button" class="gk-icon-btn ${SFX.muted ? "is-muted" : ""}" id="gk-sfx" aria-label="${SFX.muted ? "Bật âm thanh" : "Tắt âm thanh"}" aria-pressed="${SFX.muted}">
-          ${SFX.muted ? ICONS.soundOff : ICONS.soundOn}
-        </button>
-        <button type="button" class="gk-icon-btn" id="gk-theme" aria-label="${Theme.isDark() ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}">
-          ${Theme.isDark() ? ICONS.sun : ICONS.moon}
-        </button>
+        ${countText ? `<span class="gk-count">${esc(countText)}</span>` : ""}
       </header>
     `;
   }
 
-  function bindTopBar(mount) {
-    const sfxBtn = mount.querySelector("#gk-sfx");
-    const themeBtn = mount.querySelector("#gk-theme");
-
-    if (sfxBtn) {
-      sfxBtn.addEventListener("click", () => {
-        const isMuted = SFX.toggle();
-        sfxBtn.classList.toggle("is-muted", isMuted);
-        sfxBtn.setAttribute("aria-pressed", String(isMuted));
-        sfxBtn.setAttribute("aria-label", isMuted ? "Bật âm thanh" : "Tắt âm thanh");
-        sfxBtn.innerHTML = isMuted ? ICONS.soundOff : ICONS.soundOn;
-      });
-    }
-
-    if (themeBtn) {
-      themeBtn.addEventListener("click", () => {
-        SFX.tap();
-        Theme.toggle(mount);
-        const dark = Theme.isDark();
-        themeBtn.setAttribute("aria-label", dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối");
-        themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
-      });
-    }
-  }
+  function bindTopBar() {}
 
   function ttsButtonsHtml(text, lang) {
     if (!TTS.supported() || !text) return "";
