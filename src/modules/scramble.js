@@ -289,7 +289,8 @@ const runScramble = (() => {
           reportText,
           onRetry: () => start(validList),
           onRetryWrong: wrongItems.length ? () => start(wrongItems) : null,
-          retryWrongLabel: `Ôn ${wrongItems.length} câu sai`
+          retryWrongLabel: `Ôn ${wrongItems.length} câu sai`,
+          pack: opts._pack
         });
       }
 

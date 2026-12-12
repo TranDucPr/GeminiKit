@@ -100,13 +100,13 @@ const runFlashcard = (() => {
 
         if (!flipped) {
           actions.innerHTML = `
-            <button id="gk-fc-flip-btn" class="gk-btn gk-btn-blue" type="button">Lật thẻ</button>
+            <button id="gk-fc-flip-btn" class="gk-btn gk-btn-green" type="button">Lật thẻ</button>
           `;
           actions.querySelector("#gk-fc-flip-btn").addEventListener("click", toggleFlip);
         } else {
           actions.innerHTML = `
             <button id="gk-fc-miss" class="gk-btn gk-btn-red" type="button">Chưa nhớ</button>
-            <button id="gk-fc-know" class="gk-btn gk-btn-green" type="button">Đã nhớ</button>
+            <button id="gk-fc-know" class="gk-btn gk-btn-ok" type="button">Đã nhớ</button>
           `;
           actions.querySelector("#gk-fc-miss").addEventListener("click", () => grade(false));
           actions.querySelector("#gk-fc-know").addEventListener("click", () => grade(true));
@@ -190,7 +190,8 @@ const runFlashcard = (() => {
           onRetry: () => start(allCards),
           onRetryWrong: missedCards.length ? () => start(missedCards) : null,
           retryWrongLabel: `Ôn ${missedCards.length} thẻ quên`,
-          retryLabel: "Học lại hết"
+          retryLabel: "Học lại hết",
+          pack: opts._pack
         });
       }
 

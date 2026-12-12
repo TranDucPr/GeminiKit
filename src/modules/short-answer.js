@@ -64,6 +64,7 @@ const runShortAnswer = (() => {
       }
 
       const items = cfg.questions.map((it) => ({ ...it }));
+      const pack = opts && opts._pack ? opts._pack : null;
       const startedAt = performance.now();
       let copyTimer = null;
 
@@ -80,6 +81,14 @@ const runShortAnswer = (() => {
             : `${i + 1}. ${it.q}\n→ ${ans}`;
         });
         return [header, ...lines].join("\n");
+      }
+
+      function syncPackResult() {
+        if (!pack || typeof pack.onResult !== "function") return;
+        const answered = items.filter((it) => it.value.trim().length > 0).length;
+        if (answered > 0) {
+          pack.onResult({ reportText: buildReportText(), summary: `${answered}/${items.length} câu` });
+        }
       }
 
       function syncProgress() {
@@ -99,6 +108,9 @@ const runShortAnswer = (() => {
         const copyBtn = mount.querySelector("#gk-sa-copy");
         if (copyBtn) copyBtn.disabled = answered === 0;
 
+        const nextBtn = mount.querySelector("#gk-sa-next");
+        if (nextBtn) nextBtn.disabled = answered === 0;
+
         const clearBtn = mount.querySelector("#gk-sa-clear");
         if (clearBtn) clearBtn.disabled = answered === 0;
 
@@ -106,6 +118,8 @@ const runShortAnswer = (() => {
           const card = mount.querySelector(`[data-sa-card="${it.id}"]`);
           if (card) card.classList.toggle("is-filled", it.value.trim().length > 0);
         });
+
+        syncPackResult();
       }
 
       function render() {
@@ -134,6 +148,10 @@ const runShortAnswer = (() => {
           )
           .join("");
 
+        const primaryHtml = pack
+          ? `<button id="gk-sa-next" class="gk-btn gk-btn-green" type="button" ${answered === 0 ? "disabled" : ""}>${pack.isLast ? "Tổng kết" : "Tiếp tục"}</button>`
+          : `<button id="gk-sa-copy" class="gk-btn gk-btn-green" type="button" ${answered === 0 ? "disabled" : ""}>Sao chép</button>`;
+
         mount.innerHTML = `
           <div class="gk-card">
             ${GKCore.topBarHtml(pct, `${answered}/${total}`)}
@@ -146,7 +164,7 @@ const runShortAnswer = (() => {
             <footer class="gk-footer">
               <div class="gk-actions">
                 <button id="gk-sa-clear" class="gk-btn gk-btn-neutral" type="button" ${answered === 0 ? "disabled" : ""}>Xóa hết</button>
-                <button id="gk-sa-copy" class="gk-btn gk-btn-green" type="button" ${answered === 0 ? "disabled" : ""}>Sao chép</button>
+                ${primaryHtml}
               </div>
               <span id="gk-sa-status" class="gk-visually-hidden" role="status"></span>
             </footer>
@@ -176,13 +194,25 @@ const runShortAnswer = (() => {
           });
         }
 
+        if (pack) {
+          const nextBtn = mount.querySelector("#gk-sa-next");
+          if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+              GKCore.SFX.tap();
+              syncPackResult();
+              if (pack.isLast) pack.onFinish();
+              else pack.onNext();
+            });
+          }
+        }
+
         const copyBtn = mount.querySelector("#gk-sa-copy");
         const statusEl = mount.querySelector("#gk-sa-status");
         if (copyBtn) {
           copyBtn.addEventListener("click", async () => {
             GKCore.SFX.finish();
             clearTimeout(copyTimer);
-            const ok = await GKCore.copyText(buildReportText());
+            const ok = await GKCore.copyText(GKCore.wrapReport(buildReportText()));
             copyBtn.textContent = ok ? "Đã chép!" : "Lỗi chép";
             if (statusEl) statusEl.textContent = ok ? "Đã sao chép câu trả lời" : "Không thể sao chép";
             copyTimer = setTimeout(() => {

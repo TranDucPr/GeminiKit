@@ -53,32 +53,51 @@ const runVocab = (() => {
       let qStart = 0;
 
       function buildQueue(items) {
-        const mapped = items.map((item) => {
-          const isEnToVi =
-            dirMode === "en-vi" ? true : dirMode === "vi-en" ? false : Math.random() < 0.5;
-          return isEnToVi
-            ? {
-                item,
-                dir: "EN → VI",
-                prompt: item.word,
-                answer: item.meaning,
-                accept: item.accept || item.meaning,
-                ipa: item.ipa,
-                speakText: item.word,
-                speakOnPrompt: true
-              }
-            : {
-                item,
-                dir: "VI → EN",
-                prompt: item.meaning,
-                answer: item.word,
-                accept: item.accept || item.word,
-                ipa: item.ipa,
-                speakText: item.word,
-                speakOnPrompt: false
-              };
+        const mapped = [];
+        items.forEach((item) => {
+          const enToVi = {
+            item,
+            dir: "EN → VI",
+            prompt: item.word,
+            answer: item.meaning,
+            accept: item.accept || item.meaning,
+            ipa: item.ipa,
+            speakText: item.word,
+            speakOnPrompt: true
+          };
+          const viToEn = {
+            item,
+            dir: "VI → EN",
+            prompt: item.meaning,
+            answer: item.word,
+            accept: item.accept || item.word,
+            ipa: item.ipa,
+            speakText: item.word,
+            speakOnPrompt: false
+          };
+
+          if (dirMode === "en-vi") {
+            mapped.push(enToVi);
+          } else if (dirMode === "vi-en") {
+            mapped.push(viToEn);
+          } else {
+            // Mặc định: 2 câu hỏi cho mỗi từ (1 mặt trước EN→VI, 1 mặt sau VI→EN)
+            mapped.push(enToVi, viToEn);
+          }
         });
-        return shouldShuffle ? GKCore.shuffle(mapped) : mapped;
+
+        if (!shouldShuffle) return mapped;
+        const mixed = GKCore.shuffle(mapped);
+        // Tránh 2 mặt của cùng 1 từ đứng liền kề nhau khi có từ 2 từ trở lên
+        for (let i = 1; i < mixed.length; i++) {
+          if (mixed[i].item === mixed[i - 1].item) {
+            const swapIdx = mixed.findIndex((q, j) => j > i && q.item !== mixed[i - 1].item);
+            if (swapIdx !== -1) {
+              [mixed[i], mixed[swapIdx]] = [mixed[swapIdx], mixed[i]];
+            }
+          }
+        }
+        return mixed;
       }
 
       function start(items) {
@@ -232,7 +251,7 @@ const runVocab = (() => {
         const acc = Math.round((okCount / total) * 100);
         const totalSec = results.reduce((sum, r) => sum + r.timeSec, 0);
         const avgSec = totalSec / total;
-        const wrongItems = results.filter((r) => !r.ok).map((r) => r.item);
+        const wrongItems = [...new Set(results.filter((r) => !r.ok).map((r) => r.item))];
 
         const reportText = [
           `[GeminiKit · Vocab] ${okCount}/${total} (${acc}%) | Tổng: ${GKCore.formatSec(totalSec)} | TB: ${GKCore.formatSec(avgSec)}/câu`,
@@ -259,7 +278,8 @@ const runVocab = (() => {
           reportText,
           onRetry: () => start(validList),
           onRetryWrong: wrongItems.length ? () => start(wrongItems) : null,
-          retryWrongLabel: `Ôn ${wrongItems.length} từ sai`
+          retryWrongLabel: `Ôn ${wrongItems.length} từ sai`,
+          pack: opts._pack
         });
       }
 

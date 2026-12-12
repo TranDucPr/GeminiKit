@@ -261,7 +261,8 @@ const runMatch = (() => {
           reportText,
           onRetry: () => start(validPairs),
           onRetryWrong: trickyPairs.length >= 2 ? () => start(trickyPairs) : null,
-          retryWrongLabel: `Ôn ${trickyPairs.length} cặp nhầm`
+          retryWrongLabel: `Ôn ${trickyPairs.length} cặp nhầm`,
+          pack: opts._pack
         });
       }
 

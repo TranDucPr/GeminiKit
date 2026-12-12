@@ -16,6 +16,52 @@ const GKCore = (() => {
     ttsLang: "en-US"
   };
 
+  const PALETTES = [
+    {
+      name: "green",
+      light: { main: "#58CC02", hover: "#61E002", lip: "#46A302", soft: "#D7FFB8", text: "#3B8A00" },
+      dark:  { main: "#58CC02", hover: "#65DB0B", lip: "#3D8F00", soft: "#1B3314", text: "#7AE82A" }
+    },
+    {
+      name: "blue",
+      light: { main: "#1CB0F6", hover: "#2BB8FA", lip: "#1899D6", soft: "#DDF4FF", text: "#0F7FB5" },
+      dark:  { main: "#1CB0F6", hover: "#38BDF8", lip: "#1482B8", soft: "#162B36", text: "#6AD0FF" }
+    },
+    {
+      name: "purple",
+      light: { main: "#9B51E0", hover: "#AA66EB", lip: "#7B37BA", soft: "#F3E8FF", text: "#7B37BA" },
+      dark:  { main: "#B56BFF", hover: "#C385FF", lip: "#853CC7", soft: "#2B1E38", text: "#D9A8FF" }
+    },
+    {
+      name: "orange",
+      light: { main: "#FF9600", hover: "#FFA31F", lip: "#CC7800", soft: "#FFF1D6", text: "#B86800" },
+      dark:  { main: "#FF9600", hover: "#FFA726", lip: "#C77400", soft: "#362510", text: "#FFC066" }
+    },
+    {
+      name: "pink",
+      light: { main: "#F43F75", hover: "#FF5789", lip: "#C92658", soft: "#FFE4EC", text: "#C92658" },
+      dark:  { main: "#F44E82", hover: "#FF6696", lip: "#BE2B5B", soft: "#381B26", text: "#FF8DB0" }
+    },
+    {
+      name: "teal",
+      light: { main: "#00B8A9", hover: "#05CCBC", lip: "#008F83", soft: "#D8FAF6", text: "#007A70" },
+      dark:  { main: "#14C8B8", hover: "#24DAC9", lip: "#0D968A", soft: "#13302E", text: "#5EEAD4" }
+    }
+  ];
+
+  const ACTIVE_PALETTE = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+
+  function applyAccent(el) {
+    if (!el || !el.style || !el.style.setProperty) return;
+    const mode = Theme.isDark() ? "dark" : "light";
+    const p = ACTIVE_PALETTE[mode];
+    el.style.setProperty("--gk-accent", p.main);
+    el.style.setProperty("--gk-accent-hover", p.hover);
+    el.style.setProperty("--gk-accent-lip", p.lip);
+    el.style.setProperty("--gk-accent-soft", p.soft);
+    el.style.setProperty("--gk-accent-text", p.text);
+  }
+
   function setConfig(partial) {
     if (partial && typeof partial === "object") {
       config = { ...config, ...partial };
@@ -252,9 +298,11 @@ const GKCore = (() => {
       }
       document.querySelectorAll(".gk-root").forEach((el) => {
         el.setAttribute("data-theme", theme);
+        applyAccent(el);
       });
       if (root) {
         root.setAttribute("data-theme", theme);
+        applyAccent(root);
       }
       try {
         window.dispatchEvent(new CustomEvent("gk:themechange", { detail: { theme } }));
@@ -445,6 +493,17 @@ const GKCore = (() => {
     registerCleanup(() => document.removeEventListener("keydown", handler));
   }
 
+  function wrapReport(body) {
+    const clean = String(body || "").trim();
+    return [
+      "Đây là kết quả làm bài của tôi",
+      "---",
+      clean,
+      "---",
+      "Bạn xem chúng ta nên làm gì tiếp theo nhỉ"
+    ].join("\n");
+  }
+
   function looksEnglish(text) {
     const s = String(text || "").trim();
     if (!s) return false;
@@ -533,6 +592,12 @@ const GKCore = (() => {
         --gk-neutral-hover: #ECEEF2;
         --gk-neutral-lip: #C4C8CE;
 
+        --gk-accent: #58CC02;
+        --gk-accent-hover: #61E002;
+        --gk-accent-lip: #46A302;
+        --gk-accent-soft: #D7FFB8;
+        --gk-accent-text: #3B8A00;
+
         --gk-track: #E5E5E5;
         --gk-highlight: rgba(255, 255, 255, 0.25);
 
@@ -606,9 +671,9 @@ const GKCore = (() => {
         min-height: 100%;
       }
 
-      .gk-root :where(button, input, [tabindex]):focus-visible {
-        outline: 3px solid var(--gk-blue);
-        outline-offset: 2px;
+      .gk-root :where(button, input, textarea, [tabindex]):focus,
+      .gk-root :where(button, input, textarea, [tabindex]):focus-visible {
+        outline: none;
       }
 
       /* Container card */
@@ -662,7 +727,7 @@ const GKCore = (() => {
 
       .gk-fill {
         height: 100%;
-        background-color: var(--gk-green);
+        background-color: var(--gk-accent);
         border-radius: 999px;
         position: relative;
         transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -837,7 +902,7 @@ const GKCore = (() => {
       }
 
       .gk-input:focus {
-        border-color: var(--gk-blue);
+        border-color: var(--gk-border-focus);
       }
 
       .gk-input.is-ok {
@@ -977,16 +1042,31 @@ const GKCore = (() => {
       }
 
       .gk-btn-green {
+        background-color: var(--gk-accent);
+        color: #FFFFFF;
+        box-shadow: 0 4px 0 var(--gk-accent-lip);
+      }
+
+      .gk-btn-green:hover:not(:disabled) {
+        background-color: var(--gk-accent-hover);
+      }
+
+      .gk-btn-green:active:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow: 0 0 0 var(--gk-accent-lip);
+      }
+
+      .gk-btn-ok {
         background-color: var(--gk-green);
         color: #FFFFFF;
         box-shadow: 0 4px 0 var(--gk-green-lip);
       }
 
-      .gk-btn-green:hover:not(:disabled) {
+      .gk-btn-ok:hover:not(:disabled) {
         background-color: var(--gk-green-hover);
       }
 
-      .gk-btn-green:active:not(:disabled) {
+      .gk-btn-ok:active:not(:disabled) {
         transform: translateY(4px);
         box-shadow: 0 0 0 var(--gk-green-lip);
       }
@@ -1088,8 +1168,8 @@ const GKCore = (() => {
 
       .gk-fc-back {
         transform: rotateY(180deg);
-        border-color: var(--gk-blue);
-        box-shadow: 0 5px 0 var(--gk-blue-lip);
+        border-color: var(--gk-accent);
+        box-shadow: 0 5px 0 var(--gk-accent-lip);
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -1126,7 +1206,7 @@ const GKCore = (() => {
       .gk-fc-ipa {
         font-size: 16px;
         font-weight: 700;
-        color: var(--gk-blue-text);
+        color: var(--gk-accent-text);
       }
 
       .gk-fc-example {
@@ -1209,7 +1289,7 @@ const GKCore = (() => {
       }
 
       .gk-chip:hover:not(:disabled) {
-        border-color: var(--gk-blue);
+        border-color: var(--gk-accent);
       }
 
       .gk-chip:active:not(:disabled) {
@@ -1227,10 +1307,10 @@ const GKCore = (() => {
       }
 
       .gk-chip.is-selected {
-        background-color: var(--gk-blue-soft);
-        border-color: var(--gk-blue);
-        color: var(--gk-blue-text);
-        box-shadow: 0 3px 0 var(--gk-blue-lip);
+        background-color: var(--gk-accent-soft);
+        border-color: var(--gk-accent);
+        color: var(--gk-accent-text);
+        box-shadow: 0 3px 0 var(--gk-accent-lip);
       }
 
       .gk-chip.is-ok {
@@ -1292,10 +1372,10 @@ const GKCore = (() => {
       }
 
       .gk-tile.is-selected {
-        background-color: var(--gk-blue-soft);
-        border-color: var(--gk-blue);
-        color: var(--gk-blue-text);
-        box-shadow: 0 3px 0 var(--gk-blue-lip);
+        background-color: var(--gk-accent-soft);
+        border-color: var(--gk-accent);
+        color: var(--gk-accent-text);
+        box-shadow: 0 3px 0 var(--gk-accent-lip);
       }
 
       .gk-tile.is-matched {
@@ -1388,15 +1468,15 @@ const GKCore = (() => {
       }
 
       .gk-opt.is-selected {
-        background-color: var(--gk-blue-soft);
-        border-color: var(--gk-blue);
-        color: var(--gk-blue-text);
-        box-shadow: 0 3px 0 var(--gk-blue-lip);
+        background-color: var(--gk-accent-soft);
+        border-color: var(--gk-accent);
+        color: var(--gk-accent-text);
+        box-shadow: 0 3px 0 var(--gk-accent-lip);
       }
 
       .gk-opt.is-selected .gk-opt-key {
-        border-color: var(--gk-blue);
-        color: var(--gk-blue-text);
+        border-color: var(--gk-accent);
+        color: var(--gk-accent-text);
       }
 
       .gk-opt.is-ok {
@@ -1443,9 +1523,9 @@ const GKCore = (() => {
         padding: 2px 12px;
         margin: 0 4px;
         border-radius: 10px;
-        border-bottom: 3px solid var(--gk-blue);
-        background-color: var(--gk-blue-soft);
-        color: var(--gk-blue-text);
+        border-bottom: 3px solid var(--gk-accent);
+        background-color: var(--gk-accent-soft);
+        color: var(--gk-accent-text);
         font-weight: 900;
         text-align: center;
         vertical-align: baseline;
@@ -1557,13 +1637,13 @@ const GKCore = (() => {
       }
 
       .gk-check-item.is-checked {
-        background-color: var(--gk-green-soft);
-        border-color: var(--gk-green);
-        box-shadow: 0 3px 0 var(--gk-green-lip);
+        background-color: var(--gk-accent-soft);
+        border-color: var(--gk-accent);
+        box-shadow: 0 3px 0 var(--gk-accent-lip);
       }
 
       .gk-check-item.is-checked:active {
-        box-shadow: 0 0 0 var(--gk-green-lip);
+        box-shadow: 0 0 0 var(--gk-accent-lip);
       }
 
       .gk-check-box {
@@ -1584,8 +1664,8 @@ const GKCore = (() => {
       }
 
       .gk-check-item.is-checked .gk-check-box {
-        background-color: var(--gk-green);
-        border-color: var(--gk-green);
+        background-color: var(--gk-accent);
+        border-color: var(--gk-accent);
       }
 
       .gk-check-body {
@@ -1605,7 +1685,7 @@ const GKCore = (() => {
       }
 
       .gk-check-item.is-checked .gk-check-text {
-        color: var(--gk-green-text);
+        color: var(--gk-accent-text);
       }
 
       .gk-check-note {
@@ -1629,11 +1709,6 @@ const GKCore = (() => {
         display: flex;
         flex-direction: column;
         gap: 10px;
-        transition: border-color 0.15s ease;
-      }
-
-      .gk-sa-card.is-filled {
-        border-color: var(--gk-green);
       }
 
       .gk-sa-label {
@@ -1660,8 +1735,8 @@ const GKCore = (() => {
       }
 
       .gk-sa-card.is-filled .gk-sa-num {
-        background-color: var(--gk-green);
-        border-color: var(--gk-green);
+        background-color: var(--gk-accent);
+        border-color: var(--gk-accent);
         color: #FFFFFF;
       }
 
@@ -1698,7 +1773,7 @@ const GKCore = (() => {
       }
 
       .gk-textarea:focus {
-        border-color: var(--gk-blue);
+        border-color: var(--gk-border-focus);
         background-color: var(--gk-surface);
       }
 
@@ -1744,10 +1819,28 @@ const GKCore = (() => {
       }
 
       .gk-pack-tab.is-active {
-        background-color: var(--gk-blue-soft);
-        border-color: var(--gk-blue);
-        color: var(--gk-blue-text);
-        box-shadow: 0 2px 0 var(--gk-blue-lip);
+        background-color: var(--gk-accent-soft);
+        border-color: var(--gk-accent);
+        color: var(--gk-accent-text);
+        box-shadow: 0 2px 0 var(--gk-accent-lip);
+      }
+
+      .gk-pack-tab.is-done:not(.is-active) {
+        background-color: var(--gk-green-soft);
+        border-color: var(--gk-green);
+        color: var(--gk-green-text);
+        box-shadow: 0 2px 0 var(--gk-green-lip);
+      }
+
+      .gk-pack-summary-pre {
+        margin: 4px 0 0;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gk-muted);
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.5;
       }
 
       .gk-pack-stage {
@@ -1992,8 +2085,16 @@ const GKCore = (() => {
       onRetry,
       onRetryWrong,
       retryLabel = "Làm lại",
-      retryWrongLabel = "Ôn câu sai"
+      retryWrongLabel = "Ôn câu sai",
+      pack = null
     } = cfg;
+
+    if (pack && typeof pack.onResult === "function") {
+      pack.onResult({
+        reportText,
+        summary: stats[0] ? `${stats[0].value}${stats[0].label ? ` (${stats[0].label})` : ""}` : ""
+      });
+    }
 
     const statsHtml = stats
       .map(
@@ -2025,6 +2126,18 @@ const GKCore = (() => {
 
     const hasWrongBtn = typeof onRetryWrong === "function";
 
+    const footerActionsHtml = pack
+      ? `
+          <button id="gk-retry" class="gk-btn gk-btn-neutral" type="button">${esc(retryLabel)}</button>
+          ${hasWrongBtn ? `<button id="gk-retry-wrong" class="gk-btn gk-btn-blue" type="button">${esc(retryWrongLabel)}</button>` : ""}
+          <button id="gk-pack-next" class="gk-btn gk-btn-green" type="button">${pack.isLast ? "Tổng kết" : "Tiếp tục"}</button>
+        `
+      : `
+          <button id="gk-copy" class="gk-btn gk-btn-neutral" type="button">Sao chép</button>
+          ${hasWrongBtn ? `<button id="gk-retry-wrong" class="gk-btn gk-btn-blue" type="button">${esc(retryWrongLabel)}</button>` : ""}
+          <button id="gk-retry" class="gk-btn gk-btn-green" type="button">${esc(retryLabel)}</button>
+        `;
+
     mount.innerHTML = `
       <div class="gk-card">
         ${topBarHtml(100, title)}
@@ -2035,11 +2148,7 @@ const GKCore = (() => {
         </main>
 
         <footer class="gk-footer">
-          <div class="gk-actions">
-            <button id="gk-copy" class="gk-btn gk-btn-neutral" type="button">Sao chép</button>
-            ${hasWrongBtn ? `<button id="gk-retry-wrong" class="gk-btn gk-btn-blue" type="button">${esc(retryWrongLabel)}</button>` : ""}
-            <button id="gk-retry" class="gk-btn gk-btn-green" type="button">${esc(retryLabel)}</button>
-          </div>
+          <div class="gk-actions">${footerActionsHtml}</div>
           <span id="gk-copy-status" class="gk-visually-hidden" role="status"></span>
         </footer>
       </div>
@@ -2055,7 +2164,7 @@ const GKCore = (() => {
       copyBtn.addEventListener("click", async () => {
         SFX.tap();
         clearTimeout(copyTimer);
-        const ok = await copyText(reportText);
+        const ok = await copyText(wrapReport(reportText));
         const label = ok ? "Đã chép!" : "Lỗi chép";
         copyBtn.textContent = label;
         if (copyStatus) copyStatus.textContent = ok ? "Đã sao chép kết quả vào bộ nhớ tạm" : "Không thể sao chép";
@@ -2064,6 +2173,17 @@ const GKCore = (() => {
           if (copyStatus) copyStatus.textContent = "";
         }, 1600);
       });
+    }
+
+    if (pack) {
+      const nextBtn = mount.querySelector("#gk-pack-next");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          SFX.tap();
+          if (pack.isLast) pack.onFinish();
+          else pack.onNext();
+        });
+      }
     }
 
     if (hasWrongBtn) {
@@ -2099,6 +2219,7 @@ const GKCore = (() => {
     formatSec,
     isImeEnter,
     copyText,
+    wrapReport,
     looksEnglish,
     registerCleanup,
     onKeydown,

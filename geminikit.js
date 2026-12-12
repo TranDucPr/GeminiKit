@@ -26,6 +26,52 @@
       ttsLang: "en-US"
     };
 
+    const PALETTES = [
+      {
+        name: "green",
+        light: { main: "#58CC02", hover: "#61E002", lip: "#46A302", soft: "#D7FFB8", text: "#3B8A00" },
+        dark:  { main: "#58CC02", hover: "#65DB0B", lip: "#3D8F00", soft: "#1B3314", text: "#7AE82A" }
+      },
+      {
+        name: "blue",
+        light: { main: "#1CB0F6", hover: "#2BB8FA", lip: "#1899D6", soft: "#DDF4FF", text: "#0F7FB5" },
+        dark:  { main: "#1CB0F6", hover: "#38BDF8", lip: "#1482B8", soft: "#162B36", text: "#6AD0FF" }
+      },
+      {
+        name: "purple",
+        light: { main: "#9B51E0", hover: "#AA66EB", lip: "#7B37BA", soft: "#F3E8FF", text: "#7B37BA" },
+        dark:  { main: "#B56BFF", hover: "#C385FF", lip: "#853CC7", soft: "#2B1E38", text: "#D9A8FF" }
+      },
+      {
+        name: "orange",
+        light: { main: "#FF9600", hover: "#FFA31F", lip: "#CC7800", soft: "#FFF1D6", text: "#B86800" },
+        dark:  { main: "#FF9600", hover: "#FFA726", lip: "#C77400", soft: "#362510", text: "#FFC066" }
+      },
+      {
+        name: "pink",
+        light: { main: "#F43F75", hover: "#FF5789", lip: "#C92658", soft: "#FFE4EC", text: "#C92658" },
+        dark:  { main: "#F44E82", hover: "#FF6696", lip: "#BE2B5B", soft: "#381B26", text: "#FF8DB0" }
+      },
+      {
+        name: "teal",
+        light: { main: "#00B8A9", hover: "#05CCBC", lip: "#008F83", soft: "#D8FAF6", text: "#007A70" },
+        dark:  { main: "#14C8B8", hover: "#24DAC9", lip: "#0D968A", soft: "#13302E", text: "#5EEAD4" }
+      }
+    ];
+
+    const ACTIVE_PALETTE = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+
+    function applyAccent(el) {
+      if (!el || !el.style || !el.style.setProperty) return;
+      const mode = Theme.isDark() ? "dark" : "light";
+      const p = ACTIVE_PALETTE[mode];
+      el.style.setProperty("--gk-accent", p.main);
+      el.style.setProperty("--gk-accent-hover", p.hover);
+      el.style.setProperty("--gk-accent-lip", p.lip);
+      el.style.setProperty("--gk-accent-soft", p.soft);
+      el.style.setProperty("--gk-accent-text", p.text);
+    }
+
     function setConfig(partial) {
       if (partial && typeof partial === "object") {
         config = { ...config, ...partial };
@@ -262,9 +308,11 @@
         }
         document.querySelectorAll(".gk-root").forEach((el) => {
           el.setAttribute("data-theme", theme);
+          applyAccent(el);
         });
         if (root) {
           root.setAttribute("data-theme", theme);
+          applyAccent(root);
         }
         try {
           window.dispatchEvent(new CustomEvent("gk:themechange", { detail: { theme } }));
@@ -455,6 +503,17 @@
       registerCleanup(() => document.removeEventListener("keydown", handler));
     }
 
+    function wrapReport(body) {
+      const clean = String(body || "").trim();
+      return [
+        "Đây là kết quả làm bài của tôi",
+        "---",
+        clean,
+        "---",
+        "Bạn xem chúng ta nên làm gì tiếp theo nhỉ"
+      ].join("\n");
+    }
+
     function looksEnglish(text) {
       const s = String(text || "").trim();
       if (!s) return false;
@@ -543,6 +602,12 @@
           --gk-neutral-hover: #ECEEF2;
           --gk-neutral-lip: #C4C8CE;
 
+          --gk-accent: #58CC02;
+          --gk-accent-hover: #61E002;
+          --gk-accent-lip: #46A302;
+          --gk-accent-soft: #D7FFB8;
+          --gk-accent-text: #3B8A00;
+
           --gk-track: #E5E5E5;
           --gk-highlight: rgba(255, 255, 255, 0.25);
 
@@ -616,9 +681,9 @@
           min-height: 100%;
         }
 
-        .gk-root :where(button, input, [tabindex]):focus-visible {
-          outline: 3px solid var(--gk-blue);
-          outline-offset: 2px;
+        .gk-root :where(button, input, textarea, [tabindex]):focus,
+        .gk-root :where(button, input, textarea, [tabindex]):focus-visible {
+          outline: none;
         }
 
         /* Container card */
@@ -672,7 +737,7 @@
 
         .gk-fill {
           height: 100%;
-          background-color: var(--gk-green);
+          background-color: var(--gk-accent);
           border-radius: 999px;
           position: relative;
           transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -847,7 +912,7 @@
         }
 
         .gk-input:focus {
-          border-color: var(--gk-blue);
+          border-color: var(--gk-border-focus);
         }
 
         .gk-input.is-ok {
@@ -987,16 +1052,31 @@
         }
 
         .gk-btn-green {
+          background-color: var(--gk-accent);
+          color: #FFFFFF;
+          box-shadow: 0 4px 0 var(--gk-accent-lip);
+        }
+
+        .gk-btn-green:hover:not(:disabled) {
+          background-color: var(--gk-accent-hover);
+        }
+
+        .gk-btn-green:active:not(:disabled) {
+          transform: translateY(4px);
+          box-shadow: 0 0 0 var(--gk-accent-lip);
+        }
+
+        .gk-btn-ok {
           background-color: var(--gk-green);
           color: #FFFFFF;
           box-shadow: 0 4px 0 var(--gk-green-lip);
         }
 
-        .gk-btn-green:hover:not(:disabled) {
+        .gk-btn-ok:hover:not(:disabled) {
           background-color: var(--gk-green-hover);
         }
 
-        .gk-btn-green:active:not(:disabled) {
+        .gk-btn-ok:active:not(:disabled) {
           transform: translateY(4px);
           box-shadow: 0 0 0 var(--gk-green-lip);
         }
@@ -1098,8 +1178,8 @@
 
         .gk-fc-back {
           transform: rotateY(180deg);
-          border-color: var(--gk-blue);
-          box-shadow: 0 5px 0 var(--gk-blue-lip);
+          border-color: var(--gk-accent);
+          box-shadow: 0 5px 0 var(--gk-accent-lip);
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1136,7 +1216,7 @@
         .gk-fc-ipa {
           font-size: 16px;
           font-weight: 700;
-          color: var(--gk-blue-text);
+          color: var(--gk-accent-text);
         }
 
         .gk-fc-example {
@@ -1219,7 +1299,7 @@
         }
 
         .gk-chip:hover:not(:disabled) {
-          border-color: var(--gk-blue);
+          border-color: var(--gk-accent);
         }
 
         .gk-chip:active:not(:disabled) {
@@ -1237,10 +1317,10 @@
         }
 
         .gk-chip.is-selected {
-          background-color: var(--gk-blue-soft);
-          border-color: var(--gk-blue);
-          color: var(--gk-blue-text);
-          box-shadow: 0 3px 0 var(--gk-blue-lip);
+          background-color: var(--gk-accent-soft);
+          border-color: var(--gk-accent);
+          color: var(--gk-accent-text);
+          box-shadow: 0 3px 0 var(--gk-accent-lip);
         }
 
         .gk-chip.is-ok {
@@ -1302,10 +1382,10 @@
         }
 
         .gk-tile.is-selected {
-          background-color: var(--gk-blue-soft);
-          border-color: var(--gk-blue);
-          color: var(--gk-blue-text);
-          box-shadow: 0 3px 0 var(--gk-blue-lip);
+          background-color: var(--gk-accent-soft);
+          border-color: var(--gk-accent);
+          color: var(--gk-accent-text);
+          box-shadow: 0 3px 0 var(--gk-accent-lip);
         }
 
         .gk-tile.is-matched {
@@ -1398,15 +1478,15 @@
         }
 
         .gk-opt.is-selected {
-          background-color: var(--gk-blue-soft);
-          border-color: var(--gk-blue);
-          color: var(--gk-blue-text);
-          box-shadow: 0 3px 0 var(--gk-blue-lip);
+          background-color: var(--gk-accent-soft);
+          border-color: var(--gk-accent);
+          color: var(--gk-accent-text);
+          box-shadow: 0 3px 0 var(--gk-accent-lip);
         }
 
         .gk-opt.is-selected .gk-opt-key {
-          border-color: var(--gk-blue);
-          color: var(--gk-blue-text);
+          border-color: var(--gk-accent);
+          color: var(--gk-accent-text);
         }
 
         .gk-opt.is-ok {
@@ -1453,9 +1533,9 @@
           padding: 2px 12px;
           margin: 0 4px;
           border-radius: 10px;
-          border-bottom: 3px solid var(--gk-blue);
-          background-color: var(--gk-blue-soft);
-          color: var(--gk-blue-text);
+          border-bottom: 3px solid var(--gk-accent);
+          background-color: var(--gk-accent-soft);
+          color: var(--gk-accent-text);
           font-weight: 900;
           text-align: center;
           vertical-align: baseline;
@@ -1567,13 +1647,13 @@
         }
 
         .gk-check-item.is-checked {
-          background-color: var(--gk-green-soft);
-          border-color: var(--gk-green);
-          box-shadow: 0 3px 0 var(--gk-green-lip);
+          background-color: var(--gk-accent-soft);
+          border-color: var(--gk-accent);
+          box-shadow: 0 3px 0 var(--gk-accent-lip);
         }
 
         .gk-check-item.is-checked:active {
-          box-shadow: 0 0 0 var(--gk-green-lip);
+          box-shadow: 0 0 0 var(--gk-accent-lip);
         }
 
         .gk-check-box {
@@ -1594,8 +1674,8 @@
         }
 
         .gk-check-item.is-checked .gk-check-box {
-          background-color: var(--gk-green);
-          border-color: var(--gk-green);
+          background-color: var(--gk-accent);
+          border-color: var(--gk-accent);
         }
 
         .gk-check-body {
@@ -1615,7 +1695,7 @@
         }
 
         .gk-check-item.is-checked .gk-check-text {
-          color: var(--gk-green-text);
+          color: var(--gk-accent-text);
         }
 
         .gk-check-note {
@@ -1639,11 +1719,6 @@
           display: flex;
           flex-direction: column;
           gap: 10px;
-          transition: border-color 0.15s ease;
-        }
-
-        .gk-sa-card.is-filled {
-          border-color: var(--gk-green);
         }
 
         .gk-sa-label {
@@ -1670,8 +1745,8 @@
         }
 
         .gk-sa-card.is-filled .gk-sa-num {
-          background-color: var(--gk-green);
-          border-color: var(--gk-green);
+          background-color: var(--gk-accent);
+          border-color: var(--gk-accent);
           color: #FFFFFF;
         }
 
@@ -1708,7 +1783,7 @@
         }
 
         .gk-textarea:focus {
-          border-color: var(--gk-blue);
+          border-color: var(--gk-border-focus);
           background-color: var(--gk-surface);
         }
 
@@ -1754,10 +1829,28 @@
         }
 
         .gk-pack-tab.is-active {
-          background-color: var(--gk-blue-soft);
-          border-color: var(--gk-blue);
-          color: var(--gk-blue-text);
-          box-shadow: 0 2px 0 var(--gk-blue-lip);
+          background-color: var(--gk-accent-soft);
+          border-color: var(--gk-accent);
+          color: var(--gk-accent-text);
+          box-shadow: 0 2px 0 var(--gk-accent-lip);
+        }
+
+        .gk-pack-tab.is-done:not(.is-active) {
+          background-color: var(--gk-green-soft);
+          border-color: var(--gk-green);
+          color: var(--gk-green-text);
+          box-shadow: 0 2px 0 var(--gk-green-lip);
+        }
+
+        .gk-pack-summary-pre {
+          margin: 4px 0 0;
+          font-family: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--gk-muted);
+          white-space: pre-wrap;
+          word-break: break-word;
+          line-height: 1.5;
         }
 
         .gk-pack-stage {
@@ -2002,8 +2095,16 @@
         onRetry,
         onRetryWrong,
         retryLabel = "Làm lại",
-        retryWrongLabel = "Ôn câu sai"
+        retryWrongLabel = "Ôn câu sai",
+        pack = null
       } = cfg;
+
+      if (pack && typeof pack.onResult === "function") {
+        pack.onResult({
+          reportText,
+          summary: stats[0] ? `${stats[0].value}${stats[0].label ? ` (${stats[0].label})` : ""}` : ""
+        });
+      }
 
       const statsHtml = stats
         .map(
@@ -2035,6 +2136,18 @@
 
       const hasWrongBtn = typeof onRetryWrong === "function";
 
+      const footerActionsHtml = pack
+        ? `
+            <button id="gk-retry" class="gk-btn gk-btn-neutral" type="button">${esc(retryLabel)}</button>
+            ${hasWrongBtn ? `<button id="gk-retry-wrong" class="gk-btn gk-btn-blue" type="button">${esc(retryWrongLabel)}</button>` : ""}
+            <button id="gk-pack-next" class="gk-btn gk-btn-green" type="button">${pack.isLast ? "Tổng kết" : "Tiếp tục"}</button>
+          `
+        : `
+            <button id="gk-copy" class="gk-btn gk-btn-neutral" type="button">Sao chép</button>
+            ${hasWrongBtn ? `<button id="gk-retry-wrong" class="gk-btn gk-btn-blue" type="button">${esc(retryWrongLabel)}</button>` : ""}
+            <button id="gk-retry" class="gk-btn gk-btn-green" type="button">${esc(retryLabel)}</button>
+          `;
+
       mount.innerHTML = `
         <div class="gk-card">
           ${topBarHtml(100, title)}
@@ -2045,11 +2158,7 @@
           </main>
 
           <footer class="gk-footer">
-            <div class="gk-actions">
-              <button id="gk-copy" class="gk-btn gk-btn-neutral" type="button">Sao chép</button>
-              ${hasWrongBtn ? `<button id="gk-retry-wrong" class="gk-btn gk-btn-blue" type="button">${esc(retryWrongLabel)}</button>` : ""}
-              <button id="gk-retry" class="gk-btn gk-btn-green" type="button">${esc(retryLabel)}</button>
-            </div>
+            <div class="gk-actions">${footerActionsHtml}</div>
             <span id="gk-copy-status" class="gk-visually-hidden" role="status"></span>
           </footer>
         </div>
@@ -2065,7 +2174,7 @@
         copyBtn.addEventListener("click", async () => {
           SFX.tap();
           clearTimeout(copyTimer);
-          const ok = await copyText(reportText);
+          const ok = await copyText(wrapReport(reportText));
           const label = ok ? "Đã chép!" : "Lỗi chép";
           copyBtn.textContent = label;
           if (copyStatus) copyStatus.textContent = ok ? "Đã sao chép kết quả vào bộ nhớ tạm" : "Không thể sao chép";
@@ -2074,6 +2183,17 @@
             if (copyStatus) copyStatus.textContent = "";
           }, 1600);
         });
+      }
+
+      if (pack) {
+        const nextBtn = mount.querySelector("#gk-pack-next");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            SFX.tap();
+            if (pack.isLast) pack.onFinish();
+            else pack.onNext();
+          });
+        }
       }
 
       if (hasWrongBtn) {
@@ -2109,6 +2229,7 @@
       formatSec,
       isImeEnter,
       copyText,
+      wrapReport,
       looksEnglish,
       registerCleanup,
       onKeydown,
@@ -2178,32 +2299,51 @@
         let qStart = 0;
 
         function buildQueue(items) {
-          const mapped = items.map((item) => {
-            const isEnToVi =
-              dirMode === "en-vi" ? true : dirMode === "vi-en" ? false : Math.random() < 0.5;
-            return isEnToVi
-              ? {
-                  item,
-                  dir: "EN → VI",
-                  prompt: item.word,
-                  answer: item.meaning,
-                  accept: item.accept || item.meaning,
-                  ipa: item.ipa,
-                  speakText: item.word,
-                  speakOnPrompt: true
-                }
-              : {
-                  item,
-                  dir: "VI → EN",
-                  prompt: item.meaning,
-                  answer: item.word,
-                  accept: item.accept || item.word,
-                  ipa: item.ipa,
-                  speakText: item.word,
-                  speakOnPrompt: false
-                };
+          const mapped = [];
+          items.forEach((item) => {
+            const enToVi = {
+              item,
+              dir: "EN → VI",
+              prompt: item.word,
+              answer: item.meaning,
+              accept: item.accept || item.meaning,
+              ipa: item.ipa,
+              speakText: item.word,
+              speakOnPrompt: true
+            };
+            const viToEn = {
+              item,
+              dir: "VI → EN",
+              prompt: item.meaning,
+              answer: item.word,
+              accept: item.accept || item.word,
+              ipa: item.ipa,
+              speakText: item.word,
+              speakOnPrompt: false
+            };
+
+            if (dirMode === "en-vi") {
+              mapped.push(enToVi);
+            } else if (dirMode === "vi-en") {
+              mapped.push(viToEn);
+            } else {
+              // Mặc định: 2 câu hỏi cho mỗi từ (1 mặt trước EN→VI, 1 mặt sau VI→EN)
+              mapped.push(enToVi, viToEn);
+            }
           });
-          return shouldShuffle ? GKCore.shuffle(mapped) : mapped;
+
+          if (!shouldShuffle) return mapped;
+          const mixed = GKCore.shuffle(mapped);
+          // Tránh 2 mặt của cùng 1 từ đứng liền kề nhau khi có từ 2 từ trở lên
+          for (let i = 1; i < mixed.length; i++) {
+            if (mixed[i].item === mixed[i - 1].item) {
+              const swapIdx = mixed.findIndex((q, j) => j > i && q.item !== mixed[i - 1].item);
+              if (swapIdx !== -1) {
+                [mixed[i], mixed[swapIdx]] = [mixed[swapIdx], mixed[i]];
+              }
+            }
+          }
+          return mixed;
         }
 
         function start(items) {
@@ -2357,7 +2497,7 @@
           const acc = Math.round((okCount / total) * 100);
           const totalSec = results.reduce((sum, r) => sum + r.timeSec, 0);
           const avgSec = totalSec / total;
-          const wrongItems = results.filter((r) => !r.ok).map((r) => r.item);
+          const wrongItems = [...new Set(results.filter((r) => !r.ok).map((r) => r.item))];
 
           const reportText = [
             `[GeminiKit · Vocab] ${okCount}/${total} (${acc}%) | Tổng: ${GKCore.formatSec(totalSec)} | TB: ${GKCore.formatSec(avgSec)}/câu`,
@@ -2384,7 +2524,8 @@
             reportText,
             onRetry: () => start(validList),
             onRetryWrong: wrongItems.length ? () => start(wrongItems) : null,
-            retryWrongLabel: `Ôn ${wrongItems.length} từ sai`
+            retryWrongLabel: `Ôn ${wrongItems.length} từ sai`,
+            pack: opts._pack
           });
         }
 
@@ -2511,13 +2652,13 @@
 
           if (!flipped) {
             actions.innerHTML = `
-              <button id="gk-fc-flip-btn" class="gk-btn gk-btn-blue" type="button">Lật thẻ</button>
+              <button id="gk-fc-flip-btn" class="gk-btn gk-btn-green" type="button">Lật thẻ</button>
             `;
             actions.querySelector("#gk-fc-flip-btn").addEventListener("click", toggleFlip);
           } else {
             actions.innerHTML = `
               <button id="gk-fc-miss" class="gk-btn gk-btn-red" type="button">Chưa nhớ</button>
-              <button id="gk-fc-know" class="gk-btn gk-btn-green" type="button">Đã nhớ</button>
+              <button id="gk-fc-know" class="gk-btn gk-btn-ok" type="button">Đã nhớ</button>
             `;
             actions.querySelector("#gk-fc-miss").addEventListener("click", () => grade(false));
             actions.querySelector("#gk-fc-know").addEventListener("click", () => grade(true));
@@ -2601,7 +2742,8 @@
             onRetry: () => start(allCards),
             onRetryWrong: missedCards.length ? () => start(missedCards) : null,
             retryWrongLabel: `Ôn ${missedCards.length} thẻ quên`,
-            retryLabel: "Học lại hết"
+            retryLabel: "Học lại hết",
+            pack: opts._pack
           });
         }
 
@@ -2919,7 +3061,8 @@
             reportText,
             onRetry: () => start(validList),
             onRetryWrong: wrongItems.length ? () => start(wrongItems) : null,
-            retryWrongLabel: `Ôn ${wrongItems.length} câu sai`
+            retryWrongLabel: `Ôn ${wrongItems.length} câu sai`,
+            pack: opts._pack
           });
         }
 
@@ -3210,7 +3353,8 @@
             reportText,
             onRetry: () => start(validPairs),
             onRetryWrong: trickyPairs.length >= 2 ? () => start(trickyPairs) : null,
-            retryWrongLabel: `Ôn ${trickyPairs.length} cặp nhầm`
+            retryWrongLabel: `Ôn ${trickyPairs.length} cặp nhầm`,
+            pack: opts._pack
           });
         }
 
@@ -3486,7 +3630,8 @@
             reportText,
             onRetry: () => start(validList),
             onRetryWrong: wrongItems.length ? () => start(wrongItems) : null,
-            retryWrongLabel: `Ôn ${wrongItems.length} câu sai`
+            retryWrongLabel: `Ôn ${wrongItems.length} câu sai`,
+            pack: opts._pack
           });
         }
 
@@ -3867,7 +4012,8 @@
             reportText,
             onRetry: () => start(validList),
             onRetryWrong: wrongItems.length ? () => start(wrongItems) : null,
-            retryWrongLabel: `Ôn ${wrongItems.length} câu sai`
+            retryWrongLabel: `Ôn ${wrongItems.length} câu sai`,
+            pack: opts._pack
           });
         }
 
@@ -4266,6 +4412,7 @@
         }
 
         const items = cfg.items.map((it) => ({ ...it }));
+        const pack = opts && opts._pack ? opts._pack : null;
         let copyTimer = null;
 
         GKCore.registerCleanup(() => clearTimeout(copyTimer));
@@ -4277,6 +4424,14 @@
           const header = `[GeminiKit · Checklist]${cfg.title ? ` ${cfg.title} —` : ""} ${done}/${total} (${pct}%)`;
           const lines = items.map((it) => `${it.checked ? "✓" : "☐"} ${it.text}`);
           return [header, ...lines].join("\n");
+        }
+
+        function syncPackResult() {
+          if (!pack || typeof pack.onResult !== "function") return;
+          const done = items.filter((it) => it.checked).length;
+          const total = items.length;
+          const pct = Math.round((done / total) * 100);
+          pack.onResult({ reportText: buildReportText(), summary: `${done}/${total} (${pct}%)` });
         }
 
         function toggleItem(id) {
@@ -4291,12 +4446,14 @@
           } else {
             GKCore.SFX.tap();
           }
+          syncPackResult();
           render();
         }
 
         function resetAll() {
           GKCore.SFX.tap();
           items.forEach((it) => { it.checked = false; });
+          syncPackResult();
           render();
         }
 
@@ -4325,6 +4482,10 @@
             )
             .join("");
 
+          const primaryHtml = pack
+            ? `<button id="gk-cl-next" class="gk-btn gk-btn-green" type="button">${pack.isLast ? "Tổng kết" : "Tiếp tục"}</button>`
+            : `<button id="gk-cl-copy" class="gk-btn gk-btn-green" type="button">Sao chép</button>`;
+
           mount.innerHTML = `
             <div class="gk-card">
               ${GKCore.topBarHtml(pct, `${done}/${total}`)}
@@ -4339,7 +4500,7 @@
               <footer class="gk-footer">
                 <div class="gk-actions">
                   <button id="gk-cl-reset" class="gk-btn gk-btn-neutral" type="button" ${done === 0 ? "disabled" : ""}>Đặt lại</button>
-                  <button id="gk-cl-copy" class="gk-btn gk-btn-green" type="button">Sao chép</button>
+                  ${primaryHtml}
                 </div>
                 <span id="gk-cl-status" class="gk-visually-hidden" role="status"></span>
               </footer>
@@ -4355,13 +4516,25 @@
           const resetBtn = mount.querySelector("#gk-cl-reset");
           if (resetBtn) resetBtn.addEventListener("click", resetAll);
 
+          if (pack) {
+            const nextBtn = mount.querySelector("#gk-cl-next");
+            if (nextBtn) {
+              nextBtn.addEventListener("click", () => {
+                GKCore.SFX.tap();
+                syncPackResult();
+                if (pack.isLast) pack.onFinish();
+                else pack.onNext();
+              });
+            }
+          }
+
           const copyBtn = mount.querySelector("#gk-cl-copy");
           const statusEl = mount.querySelector("#gk-cl-status");
           if (copyBtn) {
             copyBtn.addEventListener("click", async () => {
               GKCore.SFX.tap();
               clearTimeout(copyTimer);
-              const ok = await GKCore.copyText(buildReportText());
+              const ok = await GKCore.copyText(GKCore.wrapReport(buildReportText()));
               copyBtn.textContent = ok ? "Đã chép!" : "Lỗi chép";
               if (statusEl) statusEl.textContent = ok ? "Đã sao chép checklist" : "Không thể sao chép";
               copyTimer = setTimeout(() => {
@@ -4444,6 +4617,7 @@
         }
 
         const items = cfg.questions.map((it) => ({ ...it }));
+        const pack = opts && opts._pack ? opts._pack : null;
         const startedAt = performance.now();
         let copyTimer = null;
 
@@ -4460,6 +4634,14 @@
               : `${i + 1}. ${it.q}\n→ ${ans}`;
           });
           return [header, ...lines].join("\n");
+        }
+
+        function syncPackResult() {
+          if (!pack || typeof pack.onResult !== "function") return;
+          const answered = items.filter((it) => it.value.trim().length > 0).length;
+          if (answered > 0) {
+            pack.onResult({ reportText: buildReportText(), summary: `${answered}/${items.length} câu` });
+          }
         }
 
         function syncProgress() {
@@ -4479,6 +4661,9 @@
           const copyBtn = mount.querySelector("#gk-sa-copy");
           if (copyBtn) copyBtn.disabled = answered === 0;
 
+          const nextBtn = mount.querySelector("#gk-sa-next");
+          if (nextBtn) nextBtn.disabled = answered === 0;
+
           const clearBtn = mount.querySelector("#gk-sa-clear");
           if (clearBtn) clearBtn.disabled = answered === 0;
 
@@ -4486,6 +4671,8 @@
             const card = mount.querySelector(`[data-sa-card="${it.id}"]`);
             if (card) card.classList.toggle("is-filled", it.value.trim().length > 0);
           });
+
+          syncPackResult();
         }
 
         function render() {
@@ -4514,6 +4701,10 @@
             )
             .join("");
 
+          const primaryHtml = pack
+            ? `<button id="gk-sa-next" class="gk-btn gk-btn-green" type="button" ${answered === 0 ? "disabled" : ""}>${pack.isLast ? "Tổng kết" : "Tiếp tục"}</button>`
+            : `<button id="gk-sa-copy" class="gk-btn gk-btn-green" type="button" ${answered === 0 ? "disabled" : ""}>Sao chép</button>`;
+
           mount.innerHTML = `
             <div class="gk-card">
               ${GKCore.topBarHtml(pct, `${answered}/${total}`)}
@@ -4526,7 +4717,7 @@
               <footer class="gk-footer">
                 <div class="gk-actions">
                   <button id="gk-sa-clear" class="gk-btn gk-btn-neutral" type="button" ${answered === 0 ? "disabled" : ""}>Xóa hết</button>
-                  <button id="gk-sa-copy" class="gk-btn gk-btn-green" type="button" ${answered === 0 ? "disabled" : ""}>Sao chép</button>
+                  ${primaryHtml}
                 </div>
                 <span id="gk-sa-status" class="gk-visually-hidden" role="status"></span>
               </footer>
@@ -4556,13 +4747,25 @@
             });
           }
 
+          if (pack) {
+            const nextBtn = mount.querySelector("#gk-sa-next");
+            if (nextBtn) {
+              nextBtn.addEventListener("click", () => {
+                GKCore.SFX.tap();
+                syncPackResult();
+                if (pack.isLast) pack.onFinish();
+                else pack.onNext();
+              });
+            }
+          }
+
           const copyBtn = mount.querySelector("#gk-sa-copy");
           const statusEl = mount.querySelector("#gk-sa-status");
           if (copyBtn) {
             copyBtn.addEventListener("click", async () => {
               GKCore.SFX.finish();
               clearTimeout(copyTimer);
-              const ok = await GKCore.copyText(buildReportText());
+              const ok = await GKCore.copyText(GKCore.wrapReport(buildReportText()));
               copyBtn.textContent = ok ? "Đã chép!" : "Lỗi chép";
               if (statusEl) statusEl.textContent = ok ? "Đã sao chép câu trả lời" : "Không thể sao chép";
               copyTimer = setTimeout(() => {
@@ -4580,7 +4783,7 @@
 
   /* ==================== src/index.js ==================== */
   /**
-   * GeminiKit Entrypoint — Xuất API công khai + Pack đa mini-app + Alias EngKit
+   * GeminiKit Entrypoint — Xuất API công khai + Pack đa mini-app (tổng hợp kết quả cuối cùng) + Alias EngKit
    */
   const MODULES = {
     vocab: runVocab,
@@ -4610,7 +4813,11 @@
         return;
       }
 
-      let current = 0;
+      let current = 0; // 0..validSteps.length-1 hoặc validSteps.length = màn hình Tổng kết
+      const summaryIdx = validSteps.length;
+      const resultsByStep = new Array(validSteps.length).fill(null);
+      let packStart = performance.now();
+      let copyTimer = null;
 
       outer.innerHTML = `
         <div class="gk-pack-shell">
@@ -4627,6 +4834,12 @@
                 `
               )
               .join("")}
+            <button
+              type="button"
+              class="gk-pack-tab"
+              data-pack-idx="${summaryIdx}"
+              aria-current="false"
+            >Tổng kết</button>
           </nav>
           <div class="gk-pack-stage">
             <div id="gk-pack-mount" style="width:100%;"></div>
@@ -4637,15 +4850,147 @@
       const stageMount = outer.querySelector("#gk-pack-mount");
       const tabBtns = outer.querySelectorAll("[data-pack-idx]");
 
-      function openTab(i) {
-        current = i;
-        tabBtns.forEach((btn, idx) => {
+      function refreshTabs() {
+        tabBtns.forEach((btn) => {
+          const idx = Number(btn.getAttribute("data-pack-idx"));
           const active = idx === current;
           btn.classList.toggle("is-active", active);
           btn.setAttribute("aria-current", active ? "page" : "false");
+          if (idx < validSteps.length) {
+            const done = Boolean(resultsByStep[idx]);
+            btn.classList.toggle("is-done", done);
+            const baseLabel = validSteps[idx].label || `${idx + 1}. ${validSteps[idx].type}`;
+            btn.textContent = done ? `✓ ${baseLabel}` : baseLabel;
+          }
         });
+      }
+
+      function openSummary() {
+        current = summaryIdx;
+        refreshTabs();
+        clearTimeout(copyTimer);
+
+        const mount = GKCore.getMount({ target: stageMount });
+        const reportableSteps = validSteps
+          .map((s, i) => ({ step: s, idx: i, res: resultsByStep[i] }))
+          .filter((x) => x.step.type !== "timer");
+
+        const doneList = reportableSteps.filter((x) => Boolean(x.res));
+        const totalSteps = reportableSteps.length || validSteps.length;
+        const doneCount = doneList.length;
+        const pct = Math.round((doneCount / totalSteps) * 100);
+        const totalSec = Math.max(0.1, Number(((performance.now() - packStart) / 1000).toFixed(1)));
+
+        const combinedText = [
+          `[GeminiKit · Pack] Hoàn thành ${doneCount}/${totalSteps} phần (${pct}%) | Tổng: ${GKCore.formatSec(totalSec)}`,
+          ...reportableSteps.map((x) => {
+            const label = x.step.label || `${x.idx + 1}. ${x.step.type}`;
+            if (!x.res) return `\n--- ${label} ---\n(chưa hoàn thành)`;
+            return `\n--- ${label} ---\n${x.res.reportText}`;
+          })
+        ].join("\n");
+
+        const rowsHtml = reportableSteps
+          .map((x) => {
+            const label = x.step.label || `${x.idx + 1}. ${x.step.type}`;
+            const ok = Boolean(x.res);
+            const detail = ok
+              ? `<pre class="gk-pack-summary-pre">${GKCore.esc(x.res.reportText)}</pre>`
+              : `<div class="gk-row-sub">Chưa hoàn thành</div>`;
+            return `
+              <div class="gk-row" style="align-items:flex-start;">
+                <div class="gk-row-left">
+                  <span class="gk-dot ${ok ? "is-ok" : "is-err"}" aria-hidden="true">${ok ? "✓" : "○"}</span>
+                  <div class="gk-row-info">
+                    <div class="gk-row-prompt">${GKCore.esc(label)}</div>
+                    ${detail}
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        mount.innerHTML = `
+          <div class="gk-card">
+            ${GKCore.topBarHtml(pct, `${doneCount}/${totalSteps}`)}
+
+            <main class="gk-main">
+              <div class="gk-stats">
+                <div class="gk-stat">
+                  <div class="gk-stat-val is-green">${pct}%</div>
+                  <div class="gk-stat-lbl">${doneCount}/${totalSteps} phần</div>
+                </div>
+                <div class="gk-stat">
+                  <div class="gk-stat-val is-blue">${GKCore.formatSec(totalSec)}</div>
+                  <div class="gk-stat-lbl">Tổng giờ</div>
+                </div>
+                <div class="gk-stat">
+                  <div class="gk-stat-val">${totalSteps}</div>
+                  <div class="gk-stat-lbl">Bài tập</div>
+                </div>
+              </div>
+
+              <div class="gk-list" role="region" aria-label="Tổng kết toàn bộ bài học">${rowsHtml}</div>
+            </main>
+
+            <footer class="gk-footer">
+              <div class="gk-actions">
+                <button id="gk-pack-restart" class="gk-btn gk-btn-neutral" type="button">Làm lại</button>
+                <button id="gk-pack-copy" class="gk-btn gk-btn-green" type="button" ${doneCount === 0 ? "disabled" : ""}>Sao chép</button>
+              </div>
+              <span id="gk-pack-copy-status" class="gk-visually-hidden" role="status"></span>
+            </footer>
+          </div>
+        `;
+
+        const copyBtn = mount.querySelector("#gk-pack-copy");
+        const statusEl = mount.querySelector("#gk-pack-copy-status");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async () => {
+            GKCore.SFX.tap();
+            clearTimeout(copyTimer);
+            const ok = await GKCore.copyText(GKCore.wrapReport(combinedText));
+            copyBtn.textContent = ok ? "Đã chép!" : "Lỗi chép";
+            if (statusEl) statusEl.textContent = ok ? "Đã sao chép tổng kết" : "Không thể sao chép";
+            copyTimer = setTimeout(() => {
+              copyBtn.textContent = "Sao chép";
+              if (statusEl) statusEl.textContent = "";
+            }, 1600);
+          });
+        }
+
+        const restartBtn = mount.querySelector("#gk-pack-restart");
+        if (restartBtn) {
+          restartBtn.addEventListener("click", () => {
+            GKCore.SFX.tap();
+            resultsByStep.fill(null);
+            packStart = performance.now();
+            openTab(0);
+          });
+        }
+      }
+
+      function openTab(i) {
+        if (i >= validSteps.length) {
+          openSummary();
+          return;
+        }
+        current = i;
+        refreshTabs();
         const step = validSteps[current];
-        MODULES[step.type](step.data, { ...(step.opts || {}), target: stageMount });
+        const packCtx = {
+          index: current,
+          total: validSteps.length,
+          isLast: current === validSteps.length - 1,
+          onResult: (res) => {
+            resultsByStep[i] = res;
+            refreshTabs();
+          },
+          onNext: () => openTab(i + 1),
+          onFinish: () => openSummary()
+        };
+        MODULES[step.type](step.data, { ...(step.opts || {}), target: stageMount, _pack: packCtx });
       }
 
       tabBtns.forEach((btn) => {

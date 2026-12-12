@@ -60,6 +60,7 @@ const runChecklist = (() => {
       }
 
       const items = cfg.items.map((it) => ({ ...it }));
+      const pack = opts && opts._pack ? opts._pack : null;
       let copyTimer = null;
 
       GKCore.registerCleanup(() => clearTimeout(copyTimer));
@@ -71,6 +72,14 @@ const runChecklist = (() => {
         const header = `[GeminiKit · Checklist]${cfg.title ? ` ${cfg.title} —` : ""} ${done}/${total} (${pct}%)`;
         const lines = items.map((it) => `${it.checked ? "✓" : "☐"} ${it.text}`);
         return [header, ...lines].join("\n");
+      }
+
+      function syncPackResult() {
+        if (!pack || typeof pack.onResult !== "function") return;
+        const done = items.filter((it) => it.checked).length;
+        const total = items.length;
+        const pct = Math.round((done / total) * 100);
+        pack.onResult({ reportText: buildReportText(), summary: `${done}/${total} (${pct}%)` });
       }
 
       function toggleItem(id) {
@@ -85,12 +94,14 @@ const runChecklist = (() => {
         } else {
           GKCore.SFX.tap();
         }
+        syncPackResult();
         render();
       }
 
       function resetAll() {
         GKCore.SFX.tap();
         items.forEach((it) => { it.checked = false; });
+        syncPackResult();
         render();
       }
 
@@ -119,6 +130,10 @@ const runChecklist = (() => {
           )
           .join("");
 
+        const primaryHtml = pack
+          ? `<button id="gk-cl-next" class="gk-btn gk-btn-green" type="button">${pack.isLast ? "Tổng kết" : "Tiếp tục"}</button>`
+          : `<button id="gk-cl-copy" class="gk-btn gk-btn-green" type="button">Sao chép</button>`;
+
         mount.innerHTML = `
           <div class="gk-card">
             ${GKCore.topBarHtml(pct, `${done}/${total}`)}
@@ -133,7 +148,7 @@ const runChecklist = (() => {
             <footer class="gk-footer">
               <div class="gk-actions">
                 <button id="gk-cl-reset" class="gk-btn gk-btn-neutral" type="button" ${done === 0 ? "disabled" : ""}>Đặt lại</button>
-                <button id="gk-cl-copy" class="gk-btn gk-btn-green" type="button">Sao chép</button>
+                ${primaryHtml}
               </div>
               <span id="gk-cl-status" class="gk-visually-hidden" role="status"></span>
             </footer>
@@ -149,13 +164,25 @@ const runChecklist = (() => {
         const resetBtn = mount.querySelector("#gk-cl-reset");
         if (resetBtn) resetBtn.addEventListener("click", resetAll);
 
+        if (pack) {
+          const nextBtn = mount.querySelector("#gk-cl-next");
+          if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+              GKCore.SFX.tap();
+              syncPackResult();
+              if (pack.isLast) pack.onFinish();
+              else pack.onNext();
+            });
+          }
+        }
+
         const copyBtn = mount.querySelector("#gk-cl-copy");
         const statusEl = mount.querySelector("#gk-cl-status");
         if (copyBtn) {
           copyBtn.addEventListener("click", async () => {
             GKCore.SFX.tap();
             clearTimeout(copyTimer);
-            const ok = await GKCore.copyText(buildReportText());
+            const ok = await GKCore.copyText(GKCore.wrapReport(buildReportText()));
             copyBtn.textContent = ok ? "Đã chép!" : "Lỗi chép";
             if (statusEl) statusEl.textContent = ok ? "Đã sao chép checklist" : "Không thể sao chép";
             copyTimer = setTimeout(() => {
